@@ -1,0 +1,38 @@
+# syntax=docker/dockerfile:1
+#
+# 原生镜像：源代码 → 字节码 → GraalVM native-image 二进制，运行时不需要 JVM。说明见 docs/container.md。
+#
+#   docker build -f Dockerfile.native -t vertx-starter-java:native .
+#   docker run --rm -p 8080:8080 vertx-starter-java:native
+#
+# 编译峰值内存要几个 GB（见 docs/native-image.md），Docker（或 colima、Docker Desktop 的虚拟机）至少分配 6GB。
+# native-image 不能交叉编译：在 arm64 机器上构建得到 arm64 镜像，在 amd64 机器上得到 amd64 镜像。
+
+# ---- 构建：GraalVM 25 运行 Gradle、编译 Java（toolchain 要求的 JDK 25 就是它）和 native-image ----
+FROM ghcr.io/graalvm/native-image-community:25 AS build
+# gradlew 脚本需要 xargs。
+RUN microdnf install -y findutils && microdnf clean all
+WORKDIR /src
+COPY . .
+RUN --mount=type=cache,target=/root/.gradle \
+    ./gradlew nativeCompile --no-daemon --console=plain \
+ && echo "Shared libraries required by the binary:" \
+ && ldd build/native/nativeCompile/vertx-starter-java
+
+# ---- 运行时需要的系统库：二进制动态链接 glibc 和 zlib，distroless/base 只带了 glibc ----
+FROM debian:12-slim AS libs
+RUN dir="/usr/lib/$(uname -m)-linux-gnu" \
+ && mkdir -p "/out$dir" \
+ && cp -L "$dir/libz.so.1" "/out$dir/"
+
+# ---- 运行：distroless 只包含 glibc 等基础库，没有 shell 和包管理器 ----
+FROM gcr.io/distroless/base-debian12:nonroot
+COPY --from=libs /out/ /
+WORKDIR /app
+COPY --from=build /src/build/native/nativeCompile/vertx-starter-java /app/vertx-starter-java
+
+ENV APP_PROFILE=prod
+USER nonroot
+EXPOSE 8080
+# 容器后面的参数会传给应用，如 -Dhttp.port=9090。
+ENTRYPOINT ["/app/vertx-starter-java"]

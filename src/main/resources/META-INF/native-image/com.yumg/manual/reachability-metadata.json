@@ -1,0 +1,7 @@
+{
+  "resources": [
+    {"glob": "conf/*.yaml"},
+    {"glob": "build-info.properties"},
+    {"glob": "logback.xml"}
+  ]
+}

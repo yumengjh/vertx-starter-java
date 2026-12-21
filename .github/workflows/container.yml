@@ -1,0 +1,124 @@
+# 构建容器镜像（JVM 和原生两种），在容器里跑冒烟测试，通过后推送到 GHCR。说明见 docs/container.md。
+# 只能手动触发：GitHub 仓库 → Actions → Container → Run workflow，或者：
+#   gh workflow run container.yml               # 构建、测试并推送
+#   gh workflow run container.yml -f push=false # 只构建和测试
+name: Container
+
+on:
+  workflow_dispatch:
+    inputs:
+      push:
+        description: 测试通过后推送到 GHCR
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 每种镜像在 amd64 和 arm64 的 runner 上分别构建：native-image 不能交叉编译，
+  # 用 QEMU 模拟另一种架构编译又非常慢，所以两种镜像都按架构分开构建，最后合并成多架构镜像。
+  build:
+    name: ${{ matrix.variant }} (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [jvm, native]
+        arch: [amd64, arm64]
+        include:
+          - variant: jvm
+            dockerfile: Dockerfile
+          - variant: native
+            dockerfile: Dockerfile.native
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: |
+          docker build --progress=plain \
+            -f ${{ matrix.dockerfile }} \
+            --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }} \
+            --label org.opencontainers.image.revision=${{ github.sha }} \
+            -t app:test .
+          echo "### ${{ matrix.variant }} (${{ matrix.arch }})" >> "$GITHUB_STEP_SUMMARY"
+          docker image ls app:test --format 'Image size: {{.Size}}' >> "$GITHUB_STEP_SUMMARY"
+
+      # 用镜像的默认配置（prod profile）启动；跨域检查需要允许 localhost:5173 这个来源。
+      - name: Smoke test
+        run: |
+          docker run -d --name app -p 18080:8080 \
+            -e CORS_ALLOWED_ORIGINS=http://localhost:5173 \
+            --cpus 2 --memory 512m \
+            app:test
+          scripts/smoke-test.sh http://127.0.0.1:18080 || { docker logs app; exit 1; }
+
+      # docker stop 发送 SIGTERM；应用应该在超时前完成优雅停机，最后一行日志是 Bye.
+      - name: Graceful shutdown
+        run: |
+          start=$(date +%s)
+          docker stop -t 45 app
+          echo "Stopped in $(( $(date +%s) - start ))s"
+          docker logs app 2>&1 | tail -5
+          docker logs app 2>&1 | grep -qF 'Bye.' || { echo "::error::Graceful shutdown did not complete"; exit 1; }
+          [ "$(docker inspect -f '{{.Config.User}}' app:test)" != "" ] || { echo "::error::Image runs as root"; exit 1; }
+
+      - name: Log in to GHCR
+        if: inputs.push
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 先推送单架构的标签，由 manifest job 合并。
+      - name: Push
+        if: inputs.push
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${{ matrix.variant }}-${GITHUB_SHA::7}-${{ matrix.arch }}"
+          docker tag app:test "$image"
+          docker push "$image"
+
+  # 把两个架构的镜像合并成一个多架构标签，docker pull 时自动选择对应架构。
+  manifest:
+    name: Manifest (${{ matrix.variant }})
+    needs: build
+    if: inputs.push
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        variant: [jvm, native]
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create multi-arch tags
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          tag="${{ matrix.variant }}-${GITHUB_SHA::7}"
+          docker buildx imagetools create \
+            -t "$repo:${{ matrix.variant }}" \
+            -t "$repo:$tag" \
+            "$repo:$tag-amd64" "$repo:$tag-arm64"
+          docker buildx imagetools inspect "$repo:${{ matrix.variant }}"
+          {
+            echo "### ${{ matrix.variant }}"
+            echo '```'
+            echo "docker pull $repo:${{ matrix.variant }}"
+            echo "docker pull $repo:$tag"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

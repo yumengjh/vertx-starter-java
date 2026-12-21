@@ -1,0 +1,50 @@
+<configuration>
+
+    <!-- %clr(...)：按日志级别着色；%clr(...){cyan}：指定颜色。非交互终端或 NO_COLOR 时自动不着色。
+         %X{traceId}：请求追踪 ID，非请求上下文（启动、停机等）显示为 "-"。 -->
+    <conversionRule conversionWord="clr" class="com.yumg.core.console.ColorConverter"/>
+
+    <property name="CONSOLE_PATTERN"
+              value="%clr(%d{HH:mm:ss.SSS}){gray} %clr(%-5level) %clr([%-25.25thread]){gray} %clr(%-16X{traceId:--}){magenta} %clr(%-36.36logger{35}){cyan} %clr(:){gray} %msg%n"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 异步输出：业务线程只把日志放进队列，不会被控制台 / 管道的 I/O 阻塞。
+         discardingThreshold=0：队列快满时也不丢 INFO 日志（logback 默认会丢）；队列满时短暂阻塞。
+         logging.format=json 时由 LoggingSetup 换成 JSON 输出，参数与这里一致。 -->
+    <appender name="ASYNC" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>8192</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <appender-ref ref="CONSOLE"/>
+    </appender>
+
+    <!-- 访问日志单独一个队列，队列满时直接丢弃（neverBlock），不阻塞 event loop：
+         访问日志每个请求一条，量最大；输出跟不上时（stdout 被慢速采集、管道阻塞）宁可丢访问日志，也不能拖慢请求。
+         应用日志仍走上面的 ASYNC，不会丢。logging.format=json 时由 LoggingSetup 换成 JSON 输出，参数与这里一致。 -->
+    <appender name="ACCESS_ASYNC" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>8192</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <neverBlock>true</neverBlock>
+        <appender-ref ref="CONSOLE"/>
+    </appender>
+
+    <!-- 访问日志（AccessLogHandler）：2xx/3xx 为 INFO，4xx 为 WARN，5xx 为 ERROR。logging.accessLog=false 时不记录。 -->
+    <logger name="http.access" level="INFO" additivity="false">
+        <appender-ref ref="ACCESS_ASYNC"/>
+    </logger>
+    <logger name="io.netty" level="WARN"/>
+    <!-- macOS 上缺少原生 DNS 解析库时的提示，不影响使用 -->
+    <logger name="io.netty.resolver.dns.DnsServerAddressStreamProviders" level="ERROR"/>
+    <logger name="io.vertx" level="INFO"/>
+    <!-- 应用日志级别由配置项 logging.level 控制（LOGGING_LEVEL / -Dlogging.level），加载配置后生效。 -->
+    <logger name="com.yumg" level="INFO"/>
+
+    <root level="INFO">
+        <appender-ref ref="ASYNC"/>
+    </root>
+</configuration>

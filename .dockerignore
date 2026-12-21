@@ -1,0 +1,8 @@
+# 构建上下文只需要源代码和 Gradle 脚本，其余排除，加快构建、避免把本地文件打进镜像。
+*
+!gradlew
+!gradle/
+!settings.gradle.kts
+!build.gradle.kts
+!gradle.properties
+!src/

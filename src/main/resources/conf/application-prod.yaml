@@ -1,0 +1,12 @@
+# 生产环境：-Dapp.profile=prod 或 APP_PROFILE=prod 启用。只覆盖与基础配置不同的项。
+http:
+  host: 0.0.0.0
+  # 按 CPU 核数，容器里按 CPU 限制计算，不同规格的机器和容器不用分别配置。
+  instances: 0
+
+logging:
+  # 生产环境输出 JSON，方便日志系统采集；需要人工查看时用 LOGGING_FORMAT=text 覆盖。
+  format: json
+
+# 生产环境默认只允许同源访问。前端部署在其他域名时，用环境变量配置：
+#   CORS_ALLOWED_ORIGINS=https://app.example.com,https://admin.example.com

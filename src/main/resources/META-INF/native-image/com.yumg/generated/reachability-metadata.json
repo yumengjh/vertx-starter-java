@@ -1,0 +1,1691 @@
+{
+  "reflection": [
+    {
+      "type": "ch.qos.logback.classic.AsyncAppender",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.classic.encoder.PatternLayoutEncoder",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.classic.spi.LogbackServiceProvider"
+    },
+    {
+      "type": "ch.qos.logback.classic.util.DefaultJoranConfigurator",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.AsyncAppenderBase",
+      "methods": [
+        {
+          "name": "setDiscardingThreshold",
+          "parameterTypes": [
+            "int"
+          ]
+        },
+        {
+          "name": "setNeverBlock",
+          "parameterTypes": [
+            "boolean"
+          ]
+        },
+        {
+          "name": "setQueueSize",
+          "parameterTypes": [
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.ConsoleAppender",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.OutputStreamAppender",
+      "methods": [
+        {
+          "name": "setEncoder",
+          "parameterTypes": [
+            "ch.qos.logback.core.encoder.Encoder"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.encoder.Encoder"
+    },
+    {
+      "type": "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+      "methods": [
+        {
+          "name": "setCharset",
+          "parameterTypes": [
+            "java.nio.charset.Charset"
+          ]
+        },
+        {
+          "name": "setParent",
+          "parameterTypes": [
+            "ch.qos.logback.core.spi.ContextAware"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.pattern.PatternLayoutEncoderBase",
+      "methods": [
+        {
+          "name": "setPattern",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.spi.ContextAware"
+    },
+    {
+      "type": "com.aayushatharva.brotli4j.Brotli4jLoader"
+    },
+    {
+      "type": "com.fasterxml.jackson.databind.deser.BeanDeserializerModifier[]"
+    },
+    {
+      "type": "com.fasterxml.jackson.databind.deser.Deserializers[]"
+    },
+    {
+      "type": "com.fasterxml.jackson.databind.deser.KeyDeserializers[]"
+    },
+    {
+      "type": "com.fasterxml.jackson.databind.deser.ValueInstantiators[]"
+    },
+    {
+      "type": "com.fasterxml.jackson.databind.ext.Java7SupportImpl",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.fasterxml.jackson.databind.ser.BeanSerializerModifier[]"
+    },
+    {
+      "type": "com.fasterxml.jackson.databind.ser.Serializers[]"
+    },
+    {
+      "type": "com.github.luben.zstd.Zstd"
+    },
+    {
+      "type": "com.ibm.lang.management.OperatingSystemMXBean"
+    },
+    {
+      "type": "com.jcraft.jzlib.JZlib"
+    },
+    {
+      "type": "com.sun.management.OperatingSystemMXBean",
+      "methods": [
+        {
+          "name": "getCpuLoad",
+          "parameterTypes": []
+        },
+        {
+          "name": "getProcessCpuLoad",
+          "parameterTypes": []
+        },
+        {
+          "name": "getProcessCpuTime",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.config.ConfigConsistencyTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "everyItemIsDocumentedInEnvExampleAndConfigurationDocs",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "everyItemReadByAppConfigAndModuleConfigSectionsIsDeclaredInApplicationYaml",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.config.ConfigLoaderTest",
+      "fields": [
+        {
+          "name": "tempDir"
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "configReaderConvertsStringValues",
+          "parameterTypes": []
+        },
+        {
+          "name": "defaultsComeFromApplicationYamlAndDevProfile",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "dotenvParserHandlesCommentsExportAndQuotes",
+          "parameterTypes": []
+        },
+        {
+          "name": "envNamesAreDerivedFromConfigPaths",
+          "parameterTypes": []
+        },
+        {
+          "name": "everyDeclaredItemCanBeSetFromEnvIncludingLists",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "invalidValuesFailFastWithAllProblemsListed",
+          "parameterTypes": []
+        },
+        {
+          "name": "priorityIsYamlThenDotenvThenEnvThenDeployOverrides",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "profileSelectsProfileYaml",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "secretValuesAreMaskedWhenPrinted",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "systemPropertiesOverrideEnv",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.config.ModuleConfigTest",
+      "fields": [
+        {
+          "name": "tempDir"
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "moduleSectionsReadDefaultsFromYamlAndAcceptEnvOverrides",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.config.ResolvedConfigTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "frameworkAndSectionErrorsAreReportedTogether",
+          "parameterTypes": []
+        },
+        {
+          "name": "readerRecordsFullPathsOfSections",
+          "parameterTypes": []
+        },
+        {
+          "name": "reservedAndDuplicatePrefixesAreRejected",
+          "parameterTypes": []
+        },
+        {
+          "name": "sectionReadsRelativePathsUnderItsPrefix",
+          "parameterTypes": []
+        },
+        {
+          "name": "unregisteredSectionFailsWithClearMessage",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.config.ResolvedConfigTest$SampleConfig"
+    },
+    {
+      "type": "com.yumg.core.console.AnsiTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "alwaysWrapsTextWithAllStyleCodes",
+          "parameterTypes": []
+        },
+        {
+          "name": "resetMode",
+          "parameterTypes": []
+        },
+        {
+          "name": "styleLookupIgnoresCaseAndWhitespace",
+          "parameterTypes": []
+        },
+        {
+          "name": "textIsUnchangedWhenDisabledEmptyOrUnstyled",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.console.ColorConverter",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.health.HealthService$CheckResult",
+      "methods": [
+        {
+          "name": "critical",
+          "parameterTypes": []
+        },
+        {
+          "name": "durationMs",
+          "parameterTypes": []
+        },
+        {
+          "name": "error",
+          "parameterTypes": []
+        },
+        {
+          "name": "status",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.health.HealthService$Report",
+      "methods": [
+        {
+          "name": "app",
+          "parameterTypes": []
+        },
+        {
+          "name": "checks",
+          "parameterTypes": []
+        },
+        {
+          "name": "profile",
+          "parameterTypes": []
+        },
+        {
+          "name": "startedAt",
+          "parameterTypes": []
+        },
+        {
+          "name": "state",
+          "parameterTypes": []
+        },
+        {
+          "name": "status",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.health.HealthServiceTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "checksRunInParallel",
+          "parameterTypes": []
+        },
+        {
+          "name": "criticalFailureMakesReportDown",
+          "parameterTypes": []
+        },
+        {
+          "name": "hangingCheckTimesOutWithoutBlockingTheOthers",
+          "parameterTypes": []
+        },
+        {
+          "name": "notRunningIsDownWithoutRunningChecks",
+          "parameterTypes": []
+        },
+        {
+          "name": "resultsKeepRegistrationOrderAndReportErrors",
+          "parameterTypes": []
+        },
+        {
+          "name": "upIsNotSerialized",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.health.HealthTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "appIsNotReadyOnceShutdownBegins",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "failingCriticalCheckMakesTheAppNotReady",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "failingNonCriticalCheckIsReportedButAppStaysReady",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "liveAndReadyReportUpWithModuleChecks",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.health.HealthTest$Checks"
+    },
+    {
+      "type": "com.yumg.core.http.ApiResponseTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "emptyDataErrorsAndTraceIdAreOmitted",
+          "parameterTypes": []
+        },
+        {
+          "name": "errorsAndTraceIdAreWrittenForErrorResponses",
+          "parameterTypes": []
+        },
+        {
+          "name": "jsonTypesMapsListsAndScalarsAreSupported",
+          "parameterTypes": []
+        },
+        {
+          "name": "pageIncludesTotalPages",
+          "parameterTypes": []
+        },
+        {
+          "name": "recordsAreSerializedDirectlyWithNullFieldsKept",
+          "parameterTypes": []
+        },
+        {
+          "name": "stringsAreEscaped",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.http.ApiResponseTest$Item",
+      "methods": [
+        {
+          "name": "id",
+          "parameterTypes": []
+        },
+        {
+          "name": "note",
+          "parameterTypes": []
+        },
+        {
+          "name": "tags",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.http.Controller"
+    },
+    {
+      "type": "com.yumg.core.http.CorsTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "actualRequestExposesTraceHeader",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "credentialsEchoExactOrigin",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "disabledCorsIgnoresConfiguredOrigins",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "disallowedOriginIsRejectedWithCorsRejected",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "errorResponsesStillCarryCorsHeaders",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "noOriginsConfiguredMeansSameOriginOnly",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "originPatternsMatchWholeOrigin",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "preflightFromAllowedOrigin",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "unsafeOrInvalidCorsConfigFailsFast",
+          "parameterTypes": []
+        },
+        {
+          "name": "wildcardOriginReturnsStar",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.http.ErrorCodeTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "errorCodesAreGloballyUnique",
+          "parameterTypes": []
+        },
+        {
+          "name": "errorCodesFollowNamingConvention",
+          "parameterTypes": []
+        },
+        {
+          "name": "frameworkStatusesMapToCommonCodes",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.http.ErrorHandlingTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "bodyMustBeASingleJsonObject",
+          "parameterTypes": []
+        },
+        {
+          "name": "fieldErrorPathsUseDotsAndArrayIndexes",
+          "parameterTypes": []
+        },
+        {
+          "name": "joinPathNormalizesSlashes",
+          "parameterTypes": []
+        },
+        {
+          "name": "malformedJsonReturns400",
+          "parameterTypes": []
+        },
+        {
+          "name": "setUp",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "unknownRouteReturnsJson404",
+          "parameterTypes": []
+        },
+        {
+          "name": "wrongMethodReturnsJson405",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.http.ErrorHandlingTest$Address",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.http.ErrorHandlingTest$Line",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.http.ErrorHandlingTest$Order"
+    },
+    {
+      "type": "com.yumg.core.http.Page",
+      "methods": [
+        {
+          "name": "items",
+          "parameterTypes": []
+        },
+        {
+          "name": "page",
+          "parameterTypes": []
+        },
+        {
+          "name": "size",
+          "parameterTypes": []
+        },
+        {
+          "name": "total",
+          "parameterTypes": []
+        },
+        {
+          "name": "totalPages",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.http.RoutesTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "blockingHandlersDoNotBlockEachOther",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "checkedExceptionsBecomeInternalErrors",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "groupsNestPathsAndMiddlewareRunsOuterToInner",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "handlersRunOnVirtualThreadsWithTraceIdInMdc",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "middlewareRejectsWithErrorCodeAndStopsTheChain",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "routeDefinitionsListMiddlewareInExecutionOrder",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "voidHandlersRespondWithoutDataAndUseTheDeclaredStatus",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.http.RoutesTest$RoutesVerticle"
+    },
+    {
+      "type": "com.yumg.core.http.RoutesTest$TestController"
+    },
+    {
+      "type": "com.yumg.core.http.ServerOptionsTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "compressionAppliesToLargeResponsesOnlyWhenEnabled",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "compressionIsOffByDefault",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "idleConnectionsAreClosedAfterTheIdleTimeout",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.http.TraceIdTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "errorBodyContainsTraceId",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "generatesTraceIdAndReturnsItInHeader",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "mdcTraceIdSurvivesAwaitUnderConcurrency",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "reusesValidIncomingTraceIdAndRejectsUnsafeOnes",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.http.TraceIdTest$ProbeController"
+    },
+    {
+      "type": "com.yumg.core.http.TraceIdTest$ProbeVerticle"
+    },
+    {
+      "type": "com.yumg.core.metrics.MetricsTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "disabledMetricsHasNoEndpoint",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "metricsEndpointExposesRequestMetricsByRouteTemplate",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "metricsPathIsConfigurable",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.module.AppModule"
+    },
+    {
+      "type": "com.yumg.core.module.ModuleLifecycleTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "failedStartStopsTheModulesAlreadyStarted",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "modulesAreCreatedAndStartedOnceRegardlessOfHttpInstances",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "shutdownWaitsForInFlightRequestsBeforeStoppingModules",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.core.module.ModuleLifecycleTest$Recording"
+    },
+    {
+      "type": "com.yumg.core.module.ModuleLifecycleTest$Slow"
+    },
+    {
+      "type": "com.yumg.core.module.ModuleLifecycleTest$SlowController"
+    },
+    {
+      "type": "com.yumg.modules.greeting.GreetingControllerTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "createGetListAndDelete",
+          "parameterTypes": []
+        },
+        {
+          "name": "helloReadsQueryParam",
+          "parameterTypes": []
+        },
+        {
+          "name": "invalidBodyReturnsFieldErrors",
+          "parameterTypes": []
+        },
+        {
+          "name": "invalidPaginationParametersAreRejected",
+          "parameterTypes": []
+        },
+        {
+          "name": "nonNumericTimesMustBeAnInteger",
+          "parameterTypes": []
+        },
+        {
+          "name": "requiredFieldRejectsMissingAndExplicitNull",
+          "parameterTypes": []
+        },
+        {
+          "name": "setUp",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "timesIsOptionalAndDefaultsToOne",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.modules.greeting.GreetingDtos$CreateGreetingRequest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.Integer"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.modules.greeting.GreetingDtos$Greeting",
+      "methods": [
+        {
+          "name": "id",
+          "parameterTypes": []
+        },
+        {
+          "name": "message",
+          "parameterTypes": []
+        },
+        {
+          "name": "times",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.modules.greeting.GreetingDtos$Hello",
+      "methods": [
+        {
+          "name": "message",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.yumg.modules.greeting.GreetingServiceTest",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "createRepeatsMessage",
+          "parameterTypes": []
+        },
+        {
+          "name": "createReportsEveryInvalidField",
+          "parameterTypes": []
+        },
+        {
+          "name": "deleteUnknownIdIs404",
+          "parameterTypes": []
+        },
+        {
+          "name": "getUnknownIdIs404",
+          "parameterTypes": []
+        },
+        {
+          "name": "helloFallsBackToConfiguredDefaultName",
+          "parameterTypes": []
+        },
+        {
+          "name": "listIsPaginatedInCreationOrder",
+          "parameterTypes": []
+        },
+        {
+          "name": "timesDefaultsToOne",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "io.micrometer.core.instrument.distribution.AbstractTimeWindowHistogram"
+    },
+    {
+      "type": "io.micrometer.core.instrument.distribution.FixedBoundaryHistogram[]"
+    },
+    {
+      "type": "io.micrometer.core.instrument.distribution.TimeWindowMax"
+    },
+    {
+      "type": "io.netty.bootstrap.ServerBootstrap$1"
+    },
+    {
+      "type": "io.netty.bootstrap.ServerBootstrap$ServerBootstrapAcceptor"
+    },
+    {
+      "type": "io.netty.buffer.AbstractByteBufAllocator"
+    },
+    {
+      "type": "io.netty.buffer.AdaptivePoolingAllocator$Magazine"
+    },
+    {
+      "type": "io.netty.buffer.AdaptivePoolingAllocator$SizeClassedChunk"
+    },
+    {
+      "type": "io.netty.channel.AbstractChannelHandlerContext"
+    },
+    {
+      "type": "io.netty.channel.ChannelOutboundBuffer"
+    },
+    {
+      "type": "io.netty.channel.DefaultChannelConfig"
+    },
+    {
+      "type": "io.netty.channel.DefaultChannelPipeline"
+    },
+    {
+      "type": "io.netty.channel.DefaultChannelPipeline$HeadContext"
+    },
+    {
+      "type": "io.netty.channel.DefaultChannelPipeline$TailContext"
+    },
+    {
+      "type": "io.netty.channel.DefaultFileRegion"
+    },
+    {
+      "type": "io.netty.channel.epoll.NativeDatagramPacketArray$NativeDatagramPacket"
+    },
+    {
+      "type": "io.netty.channel.unix.PeerCredentials"
+    },
+    {
+      "type": "io.netty.handler.codec.compression.JdkZlibEncoder"
+    },
+    {
+      "type": "io.netty.handler.codec.dns.DatagramDnsQueryEncoder"
+    },
+    {
+      "type": "io.netty.handler.codec.haproxy.HAProxyMessageDecoder"
+    },
+    {
+      "type": "io.netty.handler.codec.http.HttpClientCodec"
+    },
+    {
+      "type": "io.netty.handler.codec.http.websocketx.extensions.WebSocketServerExtensionHandler"
+    },
+    {
+      "type": "io.netty.handler.stream.ChunkedWriteHandler"
+    },
+    {
+      "type": "io.netty.handler.timeout.IdleStateHandler"
+    },
+    {
+      "type": "io.netty.resolver.dns.Cache$Entries"
+    },
+    {
+      "type": "io.netty.resolver.dns.DnsNameResolver$2"
+    },
+    {
+      "type": "io.netty.resolver.dns.DnsNameResolver$3"
+    },
+    {
+      "type": "io.netty.resolver.dns.DnsNameResolver$DnsResponseHandler"
+    },
+    {
+      "type": "io.netty.resolver.dns.macos.MacOSDnsServerAddressStreamProvider"
+    },
+    {
+      "type": "io.netty.util.DefaultAttributeMap"
+    },
+    {
+      "type": "io.netty.util.DefaultAttributeMap$DefaultAttribute"
+    },
+    {
+      "type": "io.netty.util.Recycler$DefaultHandle"
+    },
+    {
+      "type": "io.netty.util.ReferenceCountUtil"
+    },
+    {
+      "type": "io.netty.util.concurrent.ConcurrentSkipListIntObjMultimap",
+      "methods": [
+        {
+          "name": "acquireFenceFallback",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "io.netty.util.concurrent.ConcurrentSkipListIntObjMultimap$Index"
+    },
+    {
+      "type": "io.netty.util.concurrent.ConcurrentSkipListIntObjMultimap$Node"
+    },
+    {
+      "type": "io.netty.util.concurrent.DefaultPromise"
+    },
+    {
+      "type": "io.netty.util.concurrent.MpscIntQueue$MpscAtomicIntegerArrayQueue"
+    },
+    {
+      "type": "io.netty.util.concurrent.SingleThreadEventExecutor"
+    },
+    {
+      "type": "io.netty.util.internal.RefCnt"
+    },
+    {
+      "type": "io.netty.util.internal.shaded.org.jctools.queues.varhandle.BaseMpscLinkedVarHandleArrayQueueColdProducerFields",
+      "fields": [
+        {
+          "name": "producerLimit"
+        }
+      ]
+    },
+    {
+      "type": "io.netty.util.internal.shaded.org.jctools.queues.varhandle.BaseMpscLinkedVarHandleArrayQueueConsumerFields",
+      "fields": [
+        {
+          "name": "consumerIndex"
+        }
+      ]
+    },
+    {
+      "type": "io.netty.util.internal.shaded.org.jctools.queues.varhandle.BaseMpscLinkedVarHandleArrayQueueProducerFields",
+      "fields": [
+        {
+          "name": "producerIndex"
+        }
+      ]
+    },
+    {
+      "type": "io.netty.util.internal.shaded.org.jctools.queues.varhandle.MpmcVarHandleArrayQueueConsumerIndexField",
+      "fields": [
+        {
+          "name": "consumerIndex"
+        }
+      ]
+    },
+    {
+      "type": "io.netty.util.internal.shaded.org.jctools.queues.varhandle.MpmcVarHandleArrayQueueProducerIndexField",
+      "fields": [
+        {
+          "name": "producerIndex"
+        }
+      ]
+    },
+    {
+      "type": "io.prometheus.metrics.expositionformats.internal.PrometheusProtobufWriterImpl",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "io.vertx.config.impl.spi.DirectoryConfigStoreFactory"
+    },
+    {
+      "type": "io.vertx.config.impl.spi.EnvVariablesConfigStoreFactory"
+    },
+    {
+      "type": "io.vertx.config.impl.spi.EventBusConfigStoreFactory"
+    },
+    {
+      "type": "io.vertx.config.impl.spi.FileConfigStoreFactory"
+    },
+    {
+      "type": "io.vertx.config.impl.spi.HttpConfigStoreFactory"
+    },
+    {
+      "type": "io.vertx.config.impl.spi.JsonConfigStoreFactory"
+    },
+    {
+      "type": "io.vertx.config.impl.spi.JsonProcessor"
+    },
+    {
+      "type": "io.vertx.config.impl.spi.PropertiesConfigProcessor"
+    },
+    {
+      "type": "io.vertx.config.impl.spi.RawProcessor"
+    },
+    {
+      "type": "io.vertx.config.impl.spi.SystemPropertiesConfigStoreFactory"
+    },
+    {
+      "type": "io.vertx.config.yaml.YamlProcessor"
+    },
+    {
+      "type": "io.vertx.core.Deployable"
+    },
+    {
+      "type": "io.vertx.core.VerticleBase"
+    },
+    {
+      "type": "io.vertx.core.eventbus.impl.EventBusImpl"
+    },
+    {
+      "type": "io.vertx.core.http.impl.http1.HttpChunkContentCompressor"
+    },
+    {
+      "type": "io.vertx.core.http.impl.http1.VertxHttpRequestDecoder"
+    },
+    {
+      "type": "io.vertx.core.http.impl.http1.VertxHttpResponseEncoder"
+    },
+    {
+      "type": "io.vertx.core.http.impl.http2.codec.Http1xUpgradeToH2CHandler"
+    },
+    {
+      "type": "io.vertx.core.http.impl.tcp.HttpServerConnectionInitializer$1"
+    },
+    {
+      "type": "io.vertx.core.internal.concurrent.InboundMessageQueue"
+    },
+    {
+      "type": "io.vertx.core.logging.SLF4JLogDelegateFactory",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "io.vertx.core.net.impl.VertxHandler"
+    },
+    {
+      "type": "io.vertx.core.net.impl.tcp.ChannelProvider$2"
+    },
+    {
+      "type": "io.vertx.core.net.impl.tcp.ServerChannelLoadBalancer"
+    },
+    {
+      "type": "io.vertx.core.streams.impl.MessagePassingQueue$MpSc"
+    },
+    {
+      "type": "io.vertx.ext.web.impl.RoutingContextImplBase"
+    },
+    {
+      "type": "java.io.FileDescriptor"
+    },
+    {
+      "type": "java.io.Serializable"
+    },
+    {
+      "type": "java.lang.Boolean",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "getBoolean",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Class",
+      "methods": [
+        {
+          "name": "getRecordComponents",
+          "parameterTypes": []
+        },
+        {
+          "name": "isRecord",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.lang.ClassLoader",
+      "fields": [
+        {
+          "name": "classLoaderValueMap"
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Enum",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Iterable"
+    },
+    {
+      "type": "java.lang.Object[]",
+      "serializable": true
+    },
+    {
+      "type": "java.lang.Record"
+    },
+    {
+      "type": "java.lang.SecurityManager"
+    },
+    {
+      "type": "java.lang.String[]"
+    },
+    {
+      "type": "java.lang.Thread",
+      "methods": [
+        {
+          "name": "isVirtual",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.lang.foreign.MemorySegment",
+      "methods": [
+        {
+          "name": "address",
+          "parameterTypes": []
+        },
+        {
+          "name": "ofBuffer",
+          "parameterTypes": [
+            "java.nio.Buffer"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.invoke.MethodHandle"
+    },
+    {
+      "type": "java.lang.reflect.RecordComponent",
+      "methods": [
+        {
+          "name": "getName",
+          "parameterTypes": []
+        },
+        {
+          "name": "getType",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.net.UnixDomainSocketAddress",
+      "methods": [
+        {
+          "name": "getPath",
+          "parameterTypes": []
+        },
+        {
+          "name": "of",
+          "parameterTypes": [
+            "java.nio.file.Path"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.nio.ByteBuffer",
+      "methods": [
+        {
+          "name": "alignedSlice",
+          "parameterTypes": [
+            "int"
+          ]
+        },
+        {
+          "name": "put",
+          "parameterTypes": [
+            "int",
+            "java.nio.ByteBuffer",
+            "int",
+            "int"
+          ]
+        },
+        {
+          "name": "put",
+          "parameterTypes": [
+            "int",
+            "byte[]",
+            "int",
+            "int"
+          ]
+        },
+        {
+          "name": "slice",
+          "parameterTypes": [
+            "int",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.nio.channels.FileChannel"
+    },
+    {
+      "type": "java.nio.channels.spi.SelectorProvider"
+    },
+    {
+      "type": "java.nio.charset.Charset"
+    },
+    {
+      "type": "java.sql.Date"
+    },
+    {
+      "type": "java.sql.Timestamp"
+    },
+    {
+      "type": "java.util.AbstractCollection"
+    },
+    {
+      "type": "java.util.AbstractMap"
+    },
+    {
+      "type": "java.util.Collection"
+    },
+    {
+      "type": "java.util.Collections$UnmodifiableMap"
+    },
+    {
+      "type": "java.util.HashSet",
+      "serializable": true
+    },
+    {
+      "type": "java.util.ImmutableCollections$AbstractImmutableCollection"
+    },
+    {
+      "type": "java.util.ImmutableCollections$AbstractImmutableList"
+    },
+    {
+      "type": "java.util.ImmutableCollections$AbstractImmutableMap"
+    },
+    {
+      "type": "java.util.ImmutableCollections$List12"
+    },
+    {
+      "type": "java.util.ImmutableCollections$ListN"
+    },
+    {
+      "type": "java.util.ImmutableCollections$Map1"
+    },
+    {
+      "type": "java.util.ImmutableCollections$MapN"
+    },
+    {
+      "type": "java.util.LinkedHashSet",
+      "serializable": true
+    },
+    {
+      "type": "java.util.List"
+    },
+    {
+      "type": "java.util.Map"
+    },
+    {
+      "type": "java.util.RandomAccess"
+    },
+    {
+      "type": "java.util.SplittableRandom",
+      "methods": [
+        {
+          "name": "nextBytes",
+          "parameterTypes": [
+            "byte[]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.ArrayBlockingQueue",
+      "serializable": true
+    },
+    {
+      "type": "java.util.concurrent.locks.AbstractOwnableSynchronizer",
+      "serializable": true
+    },
+    {
+      "type": "java.util.concurrent.locks.AbstractQueuedSynchronizer",
+      "serializable": true
+    },
+    {
+      "type": "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject",
+      "serializable": true
+    },
+    {
+      "type": "java.util.concurrent.locks.ReentrantLock",
+      "serializable": true
+    },
+    {
+      "type": "java.util.concurrent.locks.ReentrantLock$NonfairSync",
+      "serializable": true
+    },
+    {
+      "type": "java.util.concurrent.locks.ReentrantLock$Sync",
+      "serializable": true
+    },
+    {
+      "type": "jdk.internal.misc.Unsafe"
+    },
+    {
+      "type": "kotlin.Metadata"
+    },
+    {
+      "type": "sun.management.VMManagementImpl",
+      "jniAccessible": true,
+      "fields": [
+        {
+          "name": "compTimeMonitoringSupport"
+        },
+        {
+          "name": "currentThreadCpuTimeSupport"
+        },
+        {
+          "name": "objectMonitorUsageSupport"
+        },
+        {
+          "name": "otherThreadCpuTimeSupport"
+        },
+        {
+          "name": "remoteDiagnosticCommandsSupport"
+        },
+        {
+          "name": "synchronizerUsageSupport"
+        },
+        {
+          "name": "threadAllocatedMemorySupport"
+        },
+        {
+          "name": "threadContentionMonitoringSupport"
+        }
+      ]
+    },
+    {
+      "type": "sun.nio.ch.SelectorImpl"
+    },
+    {
+      "type": "sun.security.provider.NativePRNG",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.security.SecureRandomParameters"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.SHA",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.text.resources.cldr.FormatData"
+    },
+    {
+      "type": "sun.text.resources.cldr.FormatData_en"
+    },
+    {
+      "type": "sun.text.resources.cldr.FormatData_en_US"
+    },
+    {
+      "type": "sun.util.resources.cldr.CalendarData"
+    }
+  ],
+  "resources": [
+    {
+      "glob": ".env"
+    },
+    {
+      "glob": "META-INF/services/ch.qos.logback.classic.spi.Configurator"
+    },
+    {
+      "glob": "META-INF/services/io.vertx.config.spi.ConfigProcessor"
+    },
+    {
+      "glob": "META-INF/services/io.vertx.config.spi.ConfigStoreFactory"
+    },
+    {
+      "glob": "META-INF/services/io.vertx.core.spi.JsonFactory"
+    },
+    {
+      "glob": "META-INF/services/io.vertx.core.spi.VerticleFactory"
+    },
+    {
+      "glob": "META-INF/services/io.vertx.core.spi.VertxServiceProvider"
+    },
+    {
+      "glob": "META-INF/services/io.vertx.junit5.VertxExtensionParameterProvider"
+    },
+    {
+      "glob": "META-INF/services/java.nio.channels.spi.SelectorProvider"
+    },
+    {
+      "glob": "META-INF/services/java.time.zone.ZoneRulesProvider"
+    },
+    {
+      "glob": "META-INF/services/javax.xml.parsers.SAXParserFactory"
+    },
+    {
+      "glob": "META-INF/services/org.junit.platform.commons.support.scanning.ClasspathScanner"
+    },
+    {
+      "glob": "META-INF/services/org.junit.platform.engine.TestEngine"
+    },
+    {
+      "glob": "META-INF/services/org.junit.platform.launcher.LauncherDiscoveryListener"
+    },
+    {
+      "glob": "META-INF/services/org.junit.platform.launcher.LauncherSessionListener"
+    },
+    {
+      "glob": "META-INF/services/org.junit.platform.launcher.PostDiscoveryFilter"
+    },
+    {
+      "glob": "META-INF/services/org.junit.platform.launcher.TestExecutionListener"
+    },
+    {
+      "glob": "META-INF/services/org.slf4j.spi.SLF4JServiceProvider"
+    },
+    {
+      "glob": "META-INF/vertx/vertx-version.txt"
+    },
+    {
+      "glob": "ch/qos/logback/classic/logback-classic-version.properties"
+    },
+    {
+      "glob": "ch/qos/logback/core/logback-core-version.properties"
+    },
+    {
+      "glob": "conf"
+    },
+    {
+      "glob": "conf/application-dev.yaml"
+    },
+    {
+      "glob": "conf/application-prod.yaml"
+    },
+    {
+      "glob": "conf/application-test.yaml"
+    },
+    {
+      "glob": "conf/application.yaml"
+    },
+    {
+      "glob": "config"
+    },
+    {
+      "glob": "config/application.yaml"
+    },
+    {
+      "glob": "junit-platform.properties"
+    },
+    {
+      "glob": "logback-test.xml"
+    },
+    {
+      "glob": "logback.xml"
+    },
+    {
+      "glob": "prometheus.properties"
+    },
+    {
+      "glob": "vertx-default-jul-logging.properties"
+    }
+  ]
+}

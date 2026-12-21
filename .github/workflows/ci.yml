@@ -1,0 +1,123 @@
+# 只能手动触发：GitHub 仓库 → Actions → CI → Run workflow。
+# 也可以用命令行：gh workflow run ci.yml -f native=true
+name: CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      native:
+        description: 编译各平台的原生二进制（GraalVM native-image，耗时较长）
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 源代码 → 字节码：跑测试，打 fat jar。
+  jvm:
+    name: Test & fat jar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # 缓存依赖，并校验 gradle-wrapper.jar。
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Test
+        run: ./gradlew test --console=plain
+
+      - name: Fat jar
+        run: ./gradlew shadowJar --console=plain
+
+      - name: Smoke test (fat jar)
+        run: |
+          HTTP_PORT=18080 java -jar build/libs/vertx-starter-java-fat.jar > app.log 2>&1 &
+          pid=$!
+          scripts/smoke-test.sh http://127.0.0.1:18080 || { cat app.log; kill "$pid"; exit 1; }
+          kill -TERM "$pid"
+          wait "$pid" || true
+
+      - name: Upload fat jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: vertx-starter-java-fat-jar
+          path: build/libs/vertx-starter-java-fat.jar
+          if-no-files-found: error
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: build/reports/tests/test/
+
+  # 字节码 → 原生二进制。native-image 不能交叉编译，每个平台在对应的 runner 上编译。
+  native:
+    name: Native (${{ matrix.target }})
+    needs: jvm
+    if: inputs.native
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            os: ubuntu-latest
+          - target: linux-arm64
+            os: ubuntu-24.04-arm
+          - target: macos-arm64
+            os: macos-latest
+          - target: windows-x64
+            os: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # GraalVM 25 运行 Gradle、编译 Java（toolchain 要求的 JDK 25 就是它）和 native-image。
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          distribution: graalvm
+          java-version: '25'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Native compile
+        run: ./gradlew nativeCompile --console=plain
+
+      # 原生二进制缺少反射元数据时，问题通常在这里暴露（JVM 上的测试发现不了）。
+      - name: Smoke test (native)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          HTTP_PORT=18080 CONSOLE_COLOR=never ./build/native/nativeCompile/vertx-starter-java > app.log 2>&1 &
+          pid=$!
+          scripts/smoke-test.sh http://127.0.0.1:18080 || { cat app.log; kill "$pid"; exit 1; }
+          kill -TERM "$pid"
+          wait "$pid" || true
+
+      - name: Package
+        shell: bash
+        run: |
+          mkdir dist
+          ext=""
+          [ "$RUNNER_OS" = "Windows" ] && ext=".exe"
+          cp "build/native/nativeCompile/vertx-starter-java$ext" "dist/vertx-starter-java-${{ matrix.target }}$ext"
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: vertx-starter-java-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error

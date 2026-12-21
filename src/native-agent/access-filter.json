@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {"excludeClasses": "org.junit.**"},
+    {"excludeClasses": "org.opentest4j.**"},
+    {"excludeClasses": "io.vertx.junit5.**"},
+    {"excludeClasses": "io.vertx.ext.web.client.**"},
+    {"excludeClasses": "org.gradle.**"},
+    {"excludeClasses": "worker.org.gradle.**"},
+    {"excludeClasses": "com.yumg.support.**"}
+  ]
+}
