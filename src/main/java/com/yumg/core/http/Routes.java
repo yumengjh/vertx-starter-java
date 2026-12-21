@@ -8,7 +8,16 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * 路由声明，在 {@link Controller#routes} 里使用。
+ * 路由声明，在 {@link Controller#routes} 里使用，写法和 Vert.x 官方示例的 {@code router.get(path).handler(ctx -> ...)} 一致：
+ *
+ * <pre>{@code
+ * r.get("/hello", ctx -> ctx.json(service.hello(ctx.query("name"))));
+ * r.post(ctx -> ctx.json(service.create(ctx.body(CreateGreetingRequest.class))));   // 201
+ * r.group("/:id", id -> {
+ *     id.get(ctx -> ctx.json(service.get(ctx.path("id"))));
+ *     id.delete(ctx -> service.delete(ctx.path("id")));
+ * });
+ * }</pre>
  *
  * <ul>
  *   <li>{@code get / post / put / patch / delete}：声明一条路由，路径可省略（即控制器或分组自身的路径）</li>
@@ -17,13 +26,10 @@ import java.util.function.Consumer;
  *   <li>中间件按"外层 → 内层、声明顺序"执行，全部通过后才执行 handler</li>
  * </ul>
  *
- * 默认状态码：POST 为 201，其他为 200；需要别的状态码时用 {@link #route}。
+ * 默认状态码：POST 为 201，其他为 200，handler 里可以用 {@code ctx.status(...)} 修改。
  * 和 Vert.x 一样，静态路径要写在同级的参数路径之前，比如 {@code /hello} 要在 {@code /:id} 之前。
- *
- * <p>handler 要写成方法引用（{@code this::get}），不要写 lambda：有返回值和无返回值的 handler 是两个重载，
- * lambda 会让编译器报"引用不明确"。同理，handler 方法本身不要重载。
+ * handler 逻辑较多时抽成私有方法，写成方法引用：{@code r.post(this::create)}。
  */
-@SuppressWarnings("overloads")   // 有返回值 / 无返回值两种 handler 的重载是有意设计的，方法引用能正确区分
 public final class Routes {
 
     private static final String ROUTE_TEMPLATE_KEY = "routeTemplate";
@@ -39,109 +45,49 @@ public final class Routes {
         this.routes = routes;
     }
 
-    // ---- GET ----
-
     public Routes get(RouteHandler handler) {
-        return route(HttpMethod.GET, "", 200, handler);
-    }
-
-    public Routes get(VoidRouteHandler handler) {
-        return route(HttpMethod.GET, "", 200, handler);
+        return add(HttpMethod.GET, "", 200, handler);
     }
 
     public Routes get(String path, RouteHandler handler) {
-        return route(HttpMethod.GET, path, 200, handler);
+        return add(HttpMethod.GET, path, 200, handler);
     }
-
-    public Routes get(String path, VoidRouteHandler handler) {
-        return route(HttpMethod.GET, path, 200, handler);
-    }
-
-    // ---- POST（默认 201）----
 
     public Routes post(RouteHandler handler) {
-        return route(HttpMethod.POST, "", 201, handler);
-    }
-
-    public Routes post(VoidRouteHandler handler) {
-        return route(HttpMethod.POST, "", 201, handler);
+        return add(HttpMethod.POST, "", 201, handler);
     }
 
     public Routes post(String path, RouteHandler handler) {
-        return route(HttpMethod.POST, path, 201, handler);
+        return add(HttpMethod.POST, path, 201, handler);
     }
-
-    public Routes post(String path, VoidRouteHandler handler) {
-        return route(HttpMethod.POST, path, 201, handler);
-    }
-
-    // ---- PUT ----
 
     public Routes put(RouteHandler handler) {
-        return route(HttpMethod.PUT, "", 200, handler);
-    }
-
-    public Routes put(VoidRouteHandler handler) {
-        return route(HttpMethod.PUT, "", 200, handler);
+        return add(HttpMethod.PUT, "", 200, handler);
     }
 
     public Routes put(String path, RouteHandler handler) {
-        return route(HttpMethod.PUT, path, 200, handler);
+        return add(HttpMethod.PUT, path, 200, handler);
     }
-
-    public Routes put(String path, VoidRouteHandler handler) {
-        return route(HttpMethod.PUT, path, 200, handler);
-    }
-
-    // ---- PATCH ----
 
     public Routes patch(RouteHandler handler) {
-        return route(HttpMethod.PATCH, "", 200, handler);
-    }
-
-    public Routes patch(VoidRouteHandler handler) {
-        return route(HttpMethod.PATCH, "", 200, handler);
+        return add(HttpMethod.PATCH, "", 200, handler);
     }
 
     public Routes patch(String path, RouteHandler handler) {
-        return route(HttpMethod.PATCH, path, 200, handler);
+        return add(HttpMethod.PATCH, path, 200, handler);
     }
-
-    public Routes patch(String path, VoidRouteHandler handler) {
-        return route(HttpMethod.PATCH, path, 200, handler);
-    }
-
-    // ---- DELETE ----
 
     public Routes delete(RouteHandler handler) {
-        return route(HttpMethod.DELETE, "", 200, handler);
-    }
-
-    public Routes delete(VoidRouteHandler handler) {
-        return route(HttpMethod.DELETE, "", 200, handler);
+        return add(HttpMethod.DELETE, "", 200, handler);
     }
 
     public Routes delete(String path, RouteHandler handler) {
-        return route(HttpMethod.DELETE, path, 200, handler);
+        return add(HttpMethod.DELETE, path, 200, handler);
     }
 
-    public Routes delete(String path, VoidRouteHandler handler) {
-        return route(HttpMethod.DELETE, path, 200, handler);
-    }
-
-    // ---- 任意方法和状态码 ----
-
-    /** 指定方法和成功状态码，如 {@code routes.route(HttpMethod.POST, "/login", 200, this::login)}。 */
-    public Routes route(HttpMethod method, String path, int status, RouteHandler handler) {
-        routes.add(new PendingRoute(method, joinPath(basePath, path), status, handler, this));
-        return this;
-    }
-
-    public Routes route(HttpMethod method, String path, int status, VoidRouteHandler handler) {
-        return route(method, path, status, ctx -> {
-            handler.handle(ctx);
-            return null;
-        });
+    /** 其他 HTTP 方法（HEAD、OPTIONS 等），默认状态码 200。 */
+    public Routes route(HttpMethod method, String path, RouteHandler handler) {
+        return add(method, path, 200, handler);
     }
 
     // ---- 中间件和分组 ----
@@ -210,6 +156,11 @@ public final class Routes {
             }
         }
         return path.isEmpty() ? "/" : path.toString();
+    }
+
+    private Routes add(HttpMethod method, String path, int status, RouteHandler handler) {
+        routes.add(new PendingRoute(method, joinPath(basePath, path), status, handler, this));
+        return this;
     }
 
     private record PendingRoute(HttpMethod method, String path, int status, RouteHandler handler, Routes scope) {

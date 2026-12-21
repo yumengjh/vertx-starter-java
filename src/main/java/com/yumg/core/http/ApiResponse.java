@@ -25,8 +25,7 @@ import java.util.List;
  * <p>响应体由 Jackson 直接写进 {@link Buffer}：不经过 JsonObject / Map 中转，也不先生成 String。
  * data 可以是 record、普通对象、Map、List、JsonObject、JsonArray 或基本类型。
  *
- * <p>handler 的返回值由框架自动包装，一般不需要直接调用这里的方法；
- * 需要返回错误码又要带上 data 时（如就绪检查失败返回检查报告），调用 {@link #writeError} 后让 handler 返回即可。
+ * <p>handler 里用 {@code ctx.json(...)} / {@code ctx.error(...)}，由框架调用这里序列化，业务代码一般不需要直接使用。
  */
 public final class ApiResponse {
 

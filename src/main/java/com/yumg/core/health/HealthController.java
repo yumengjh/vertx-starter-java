@@ -1,10 +1,9 @@
 package com.yumg.core.health;
 
-import com.yumg.core.http.ApiResponse;
 import com.yumg.core.http.CommonErrorCode;
 import com.yumg.core.http.Controller;
+import com.yumg.core.http.Ctx;
 import com.yumg.core.http.Routes;
-import io.vertx.ext.web.RoutingContext;
 import java.util.Map;
 
 /**
@@ -29,23 +28,19 @@ public final class HealthController extends Controller {
     }
 
     @Override
-    protected void routes(Routes routes) {
-        routes.get("/live", this::live);
-        routes.get("/ready", this::readiness);
-        routes.get(this::readiness);
-    }
-
-    private Map<String, String> live(RoutingContext ctx) {
-        return Map.of("status", HealthService.UP);
+    protected void routes(Routes r) {
+        r.get("/live", ctx -> ctx.json(Map.of("status", HealthService.UP)));
+        r.get("/ready", this::readiness);
+        r.get(this::readiness);
     }
 
     /** 就绪时返回检查报告；未就绪时返回 503，报告放在错误响应的 data 里。 */
-    private HealthService.Report readiness(RoutingContext ctx) {
+    private void readiness(Ctx ctx) {
         HealthService.Report report = health.readiness();
         if (report.up()) {
-            return report;
+            ctx.json(report);
+        } else {
+            ctx.error(CommonErrorCode.SERVICE_UNAVAILABLE, "Service is not ready", report);
         }
-        ApiResponse.writeError(ctx, CommonErrorCode.SERVICE_UNAVAILABLE, "Service is not ready", report);
-        return null;
     }
 }

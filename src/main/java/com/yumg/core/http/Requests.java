@@ -18,18 +18,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * 读取请求参数和请求体，参数缺失或不合法时抛出 400，响应里说明是哪个参数、哪个字段。
- *
- * <p>Controller 里静态导入后使用：
- * <pre>{@code
- * import static com.yumg.core.http.Requests.*;
- *
- * private Greeting get(RoutingContext ctx) {
- *     return service.get(requirePathParam(ctx, "id"));
- * }
- * }</pre>
+ * 读取请求参数和请求体的实现，参数缺失或不合法时抛出 400。业务代码通过 {@link Ctx} 使用。
  */
-public final class Requests {
+final class Requests {
 
     private static final Set<Class<?>> INTEGER_TYPES = Set.of(
         int.class, long.class, short.class, byte.class,
@@ -47,7 +38,7 @@ public final class Requests {
      *
      * <p>请求体直接由 Jackson 解析成目标类型，不经过 JsonObject 中转。
      */
-    public static <T> T bodyAs(RoutingContext ctx, Class<T> type) {
+    static <T> T bodyAs(RoutingContext ctx, Class<T> type) {
         Buffer body = ctx.body().buffer();
         if (body == null || body.length() == 0) {
             throw bodyRequired();
@@ -75,7 +66,7 @@ public final class Requests {
     }
 
     /** 路由里声明的路径参数（如 {@code /users/:id} 中的 id），缺失或为空时返回 400。 */
-    public static String requirePathParam(RoutingContext ctx, String name) {
+    static String requirePathParam(RoutingContext ctx, String name) {
         String value = ctx.pathParam(name);
         if (value == null || value.isBlank()) {
             throw new ApiException(CommonErrorCode.MISSING_PARAMETER, "Path parameter '" + name + "' is required");
@@ -84,7 +75,7 @@ public final class Requests {
     }
 
     /** 必填的查询参数，缺失或为空时返回 400。 */
-    public static String requireQueryParam(RoutingContext ctx, String name) {
+    static String requireQueryParam(RoutingContext ctx, String name) {
         String value = queryParam(ctx, name);
         if (value == null || value.isBlank()) {
             throw new ApiException(CommonErrorCode.MISSING_PARAMETER, "Query parameter '" + name + "' is required");
@@ -93,17 +84,17 @@ public final class Requests {
     }
 
     /** 可选的查询参数，没有传时返回 {@code null}；同名参数传了多次时取第一个。 */
-    public static String queryParam(RoutingContext ctx, String name) {
+    static String queryParam(RoutingContext ctx, String name) {
         return ctx.queryParams().get(name);
     }
 
     /** 分页参数，见 {@link PageRequest}。参数不合法时返回 VALIDATION_FAILED，并标明是哪个参数。 */
-    public static PageRequest pageRequest(RoutingContext ctx) {
+    static PageRequest pageRequest(RoutingContext ctx) {
         return pageRequest(ctx, PageRequest.DEFAULT_SIZE, PageRequest.MAX_SIZE);
     }
 
     /** 个别接口需要不同的默认每页条数或上限时使用。 */
-    public static PageRequest pageRequest(RoutingContext ctx, int defaultSize, int maxSize) {
+    static PageRequest pageRequest(RoutingContext ctx, int defaultSize, int maxSize) {
         String page = trimmed(queryParam(ctx, "page"));
         String size = trimmed(queryParam(ctx, "size"));
         Integer pageValue = parseInt(page);

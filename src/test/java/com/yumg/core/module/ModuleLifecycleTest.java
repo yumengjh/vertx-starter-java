@@ -12,7 +12,6 @@ import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
-import io.vertx.ext.web.RoutingContext;
 import io.vertx.ext.web.client.HttpResponse;
 import io.vertx.junit5.VertxExtension;
 import java.util.ArrayList;
@@ -87,14 +86,12 @@ class ModuleLifecycleTest {
         }
 
         @Override
-        protected void routes(Routes routes) {
-            routes.get(this::slow);
-        }
-
-        private Map<String, String> slow(RoutingContext ctx) throws InterruptedException {
-            Thread.sleep(500);   // 阻塞调用：只占用这个请求的虚拟线程
-            events.add("request.done");
-            return Map.of("result", "done");
+        protected void routes(Routes r) {
+            r.get(ctx -> {
+                Thread.sleep(500);   // 阻塞调用：只占用这个请求的虚拟线程
+                events.add("request.done");
+                ctx.json(Map.of("result", "done"));
+            });
         }
     }
 

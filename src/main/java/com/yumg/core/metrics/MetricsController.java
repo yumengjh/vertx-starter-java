@@ -1,9 +1,9 @@
 package com.yumg.core.metrics;
 
 import com.yumg.core.http.Controller;
+import com.yumg.core.http.Ctx;
 import com.yumg.core.http.Routes;
 import io.vertx.core.http.HttpHeaders;
-import io.vertx.ext.web.RoutingContext;
 
 /**
  * {@code GET /metrics}（路径由 metrics.path 配置），返回 Prometheus 文本格式，不经过统一 JSON 响应包装。
@@ -22,12 +22,11 @@ public final class MetricsController extends Controller {
     }
 
     @Override
-    protected void routes(Routes routes) {
-        routes.get(this::scrape);
+    protected void routes(Routes r) {
+        r.get(this::scrape);
     }
 
-    private void scrape(RoutingContext ctx) {
-        String text = metrics.scrape();
-        ctx.response().putHeader(HttpHeaders.CONTENT_TYPE, CONTENT_TYPE).end(text);
+    private void scrape(Ctx ctx) {
+        ctx.response().putHeader(HttpHeaders.CONTENT_TYPE, CONTENT_TYPE).end(metrics.scrape());
     }
 }

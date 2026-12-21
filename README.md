@@ -11,12 +11,12 @@
 | 功能 | 说明 | 实现位置 |
 | --- | --- | --- |
 | 模块化结构 | 按功能模块组织代码（Module / Controller / Service / Repository / DTO / Config / ErrorCode），模块全局只创建一次，统一在一处登记和组装依赖 | `core/module/`、`modules/AppModules.java`、[模块开发](docs/modules.md) |
-| 路由表 | 每个 Controller 在 `routes(Routes)` 里集中声明路由，handler 用方法引用指向私有方法；支持 GET / POST / PUT / PATCH / DELETE、分组嵌套、全局 API 前缀 | `core/http/Controller.java`、`Routes.java` |
+| 路由表 | 每个 Controller 在 `routes(Routes r)` 里集中声明路由，写法和 Vert.x 官方示例一样：`r.get("/:id", ctx -> ctx.json(...))`；支持 GET / POST / PUT / PATCH / DELETE、分组嵌套、全局 API 前缀 | `core/http/Controller.java`、`Routes.java` |
 | 路由中间件 | 挂在分组或整个控制器上（鉴权等），和 handler 在同一个虚拟线程上执行，抛 `ApiException` 拒绝请求，路由表里显示每个接口经过的中间件 | `core/http/Middleware.java` |
 | 虚拟线程 handler | 框架层留在 event loop 上，每个请求的中间件和 handler 交给一个独立的虚拟线程执行，可以直接调用阻塞 API，等 Vert.x `Future` 用 `future.await()` | `core/http/RouteDispatcher.java`、[线程模型](docs/modules.md#线程模型) |
-| 统一响应 | 返回值自动包装成 `{code, message, data}`，成功时 `code` 为 `"OK"`；record 由 Jackson 直接写进响应 Buffer，请求体直接解析成 record，不经过 JsonObject 中转 | `core/http/ApiResponse.java` |
+| 统一响应 | `ctx.json(data)` 自动包装成 `{code, message, data}`，成功时 `code` 为 `"OK"`；record 由 Jackson 直接写进响应 Buffer，请求体直接解析成 record，不经过 JsonObject 中转 | `core/http/ApiResponse.java` |
 | 分页 | 统一的 `page` / `size` 参数和 `{items, page, size, total, totalPages}` 返回结构 | `core/http/Page.java`、`PageRequest.java` |
-| 请求解析 | `Requests` 的静态方法：`bodyAs(ctx, T.class)` 把 JSON 请求体转成 record，`@Required` 标注必填字段，`requirePathParam` / `requireQueryParam` / `queryParam` 读取参数 | `core/http/Requests.java`、`Required.java` |
+| 请求解析 | handler 的参数 `Ctx`：`ctx.body(T.class)` 把 JSON 请求体转成 record，`@Required` 标注必填字段，`ctx.path` / `ctx.query` / `ctx.requireQuery` / `ctx.page()` 读取参数，缺失或不合法时直接返回 400 | `core/http/Ctx.java`、`Required.java` |
 | 错误码 | 字符串错误码（如 `GREETING_NOT_FOUND`），通用错误码 + 各模块自定义错误码，前端可以按 code 精确匹配文案 | `core/http/ErrorCode.java`、`CommonErrorCode.java` |
 | 参数校验与业务异常 | `Validation.validate(v -> ...)` 字段校验，错误响应带 `errors: [{field, message}]`；请求体缺字段、类型不对也能定位到字段；`ApiException` 携带错误码抛出 | `core/http/Validation.java`、`ApiException.java` |
 | 全局错误处理 | 404 / 405 / 413 / 500 等全部返回统一 JSON，堆栈只写入日志 | `core/http/ErrorHandlers.java` |
@@ -172,11 +172,12 @@ src/main/java/com/yumg
 │   └── http/
 │       ├── Controller.java        # 控制器基类（≈ @Controller）
 │       ├── Routes.java            # 路由声明：get / post / ...、group 分组、use 中间件
-│       ├── RouteHandler.java      # handler 接口：有返回值 / 无返回值（VoidRouteHandler）
+│       ├── Ctx.java               # handler 的参数：读请求（path / query / body / page）、写响应（json / status / error）
+│       ├── RouteHandler.java      # handler 接口：ctx -> { ... }
 │       ├── RouteDispatcher.java   # 每个请求切到虚拟线程执行中间件和 handler，再切回 event loop 写响应
 │       ├── Middleware.java        # 路由级中间件（≈ Guard）
 │       ├── HttpServerVerticle.java # 全局 handler、挂载路由、启动服务、优雅停止
-│       ├── Requests.java          # bodyAs / requirePathParam / requireQueryParam / queryParam / pageRequest
+│       ├── Requests.java          # 请求参数和请求体解析的实现（由 Ctx 调用）
 │       ├── Required.java          # 请求体必填字段注解
 │       ├── ApiResponse.java       # 统一响应
 │       ├── Validation.java        # Validation.validate(v -> ...) 字段校验、FieldError
@@ -283,30 +284,15 @@ public final class UserController extends Controller {
     }
 
     @Override
-    protected void routes(Routes routes) {
-        routes.get(this::list);                      // GET    /api/v1/users?page=1&size=20
-        routes.post(this::create);                   // POST   /api/v1/users → 201
+    protected void routes(Routes r) {
+        r.get(ctx -> ctx.json(users.list(ctx.page())));                            // GET    /api/v1/users?page=1&size=20
+        r.post(ctx -> ctx.json(users.create(ctx.body(CreateUserRequest.class))));   // POST   /api/v1/users → 201
 
-        routes.group("/:id", id -> {
-            id.get(this::get);                       // GET    /api/v1/users/:id
-            id.group(requireToken, auth -> auth.delete(this::delete));   // DELETE /api/v1/users/:id，先经过 requireToken
+        r.group("/:id", id -> {
+            id.get(ctx -> ctx.json(users.get(ctx.path("id"))));                    // GET    /api/v1/users/:id
+            id.group(requireToken, auth ->
+                auth.delete(ctx -> users.delete(ctx.path("id"))));                 // DELETE /api/v1/users/:id，先经过 requireToken
         });
-    }
-
-    private Page<User> list(RoutingContext ctx) {
-        return users.list(pageRequest(ctx));
-    }
-
-    private User create(RoutingContext ctx) {
-        return users.create(bodyAs(ctx, CreateUserRequest.class));
-    }
-
-    private User get(RoutingContext ctx) {
-        return users.get(requirePathParam(ctx, "id"));
-    }
-
-    private void delete(RoutingContext ctx) {          // 返回 void：响应里没有 data
-        users.delete(requirePathParam(ctx, "id"));
     }
 }
 
@@ -384,16 +370,32 @@ public static List<AppModule> create(ModuleContext ctx) {
 }
 ```
 
-Controller 里用到的 `bodyAs`、`requirePathParam`、`pageRequest` 等来自 `import static com.yumg.core.http.Requests.*;`。
+handler 的参数 `ctx` 是框架的 `Ctx`：`ctx.path / query / body / page` 读请求，`ctx.json(...)` 返回数据。
 
-### 路由与方法引用
+### 路由写法
 
-路由集中写在 `routes(Routes routes)` 里，每个接口对应一个私有方法，路由表里用**方法引用**（`this::get`）指向它，不要写 lambda。原因：`get`、`post` 等方法对有返回值的 `RouteHandler` 和无返回值的 `VoidRouteHandler` 各有一个重载，lambda 会让 javac 报"引用不明确"，方法引用则能按方法的返回类型选中正确的重载。同理，handler 方法本身也不要重载。
+写法和 Vert.x 官方示例（`router.get("/hello").handler(ctx -> ctx.json(...))`）一致：路由和处理逻辑写在一起，一眼能看出每个接口做了什么。区别有两点：handler 跑在虚拟线程上，可以直接写阻塞代码；`ctx.json(...)` 的数据会包装成统一响应。
+
+```java
+r.get("/hello", ctx -> ctx.json(service.hello(ctx.query("name"))));
+r.post(ctx -> ctx.json(service.create(ctx.body(CreateGreetingRequest.class))));   // 201
+r.delete("/:id", ctx -> service.delete(ctx.path("id")));                         // 不调 json：没有 data
+r.post("/jobs", ctx -> ctx.status(202).json(jobs.submit(ctx.body(JobRequest.class))));
+
+// 逻辑多时抽成方法
+r.post("/orders", this::placeOrder);
+
+private void placeOrder(Ctx ctx) {
+    PlaceOrderRequest request = ctx.body(PlaceOrderRequest.class);
+    Order order = orders.place(ctx.get("userId"), request);
+    ctx.json(order);
+}
+```
 
 ### 分组与中间件
 
-- `routes.group("/路径", sub -> { ... })`：路由分组，路径逐层继承，可以任意嵌套；带中间件写 `routes.group("/路径", 中间件, sub -> { ... })`，只加中间件不加路径写 `routes.group(中间件, sub -> { ... })`
-- `routes.use(中间件...)`：给当前作用域（整个控制器或某个分组）的所有路由加中间件，写在路由前后效果一样
+- `r.group("/路径", sub -> { ... })`：路由分组，路径逐层继承，可以任意嵌套；带中间件写 `r.group("/路径", 中间件, sub -> { ... })`，只加中间件不加路径写 `r.group(中间件, sub -> { ... })`
+- `r.use(中间件...)`：给当前作用域（整个控制器或某个分组）的所有路由加中间件，写在路由前后效果一样
 - 中间件按外层到内层、声明顺序执行，全部通过后才执行 handler
 
 中间件和 handler 运行在同一个虚拟线程上，可以直接阻塞（查库、调用鉴权服务），日志自动带 traceId：
@@ -401,7 +403,7 @@ Controller 里用到的 `bodyAs`、`requirePathParam`、`pageRequest` 等来自 
 ```java
 // 例如在 modules/auth/AuthModule.java 里创建，通过构造参数交给需要的控制器
 Middleware requireToken = Middleware.of("requireToken", ctx -> {
-    String token = ctx.request().getHeader("Authorization");
+    String token = ctx.header("Authorization");
     if (token == null) {
         throw ApiException.unauthorized();
     }
@@ -409,13 +411,11 @@ Middleware requireToken = Middleware.of("requireToken", ctx -> {
 });
 
 // handler 里读取
-private User me(RoutingContext ctx) {
-    return users.get(ctx.get("userId"));
-}
+r.get("/me", ctx -> ctx.json(users.get(ctx.get("userId"))));
 ```
 
 - **拒绝请求**：抛 `ApiException`（如 `ApiException.unauthorized()`、`ApiException.forbidden()`），返回统一的错误 JSON
-- **提前结束**：自己调用 `ctx.response().end(...)`，之后的中间件和 handler 都不会执行
+- **提前结束**：调用 `ctx.json(...)` 或者自己 `ctx.response().end(...)`，之后的中间件和 handler 都不会执行
 - 启动时的路由表会在每个路由后面列出它经过的中间件，比如 `DELETE  /api/v1/users/:id  [requireToken]`，方便确认鉴权有没有漏挂
 - traceId、访问日志、跨域这类全局处理不用中间件，仍然是 `HttpServerVerticle` 里的 Vert.x handler，运行在 event loop 上
 
@@ -426,12 +426,13 @@ private User me(RoutingContext ctx) {
 - **模块全局只创建一次**，Service 和 Repository 会被很多请求的虚拟线程并行调用，必须线程安全（不保存可变状态，或者用并发容器）
 - 依赖在 Module 的构造函数里手动组装，模块之间的依赖由 `AppModules` 通过构造参数传递，不用反射做依赖注入
 - 业务配置写在模块自己的 `ConfigSection` 里，不要加进框架的 `AppConfig`
-- 列表接口统一用 `pageRequest(ctx)` 和 `Page<T>`，字段校验统一用 `Validation.validate(v -> ...)`
+- 列表接口统一用 `ctx.page()` 和 `Page<T>`，字段校验统一用 `Validation.validate(v -> ...)`
 - Controller 负责解析请求，业务逻辑写在 Service 里（Service 不依赖 HTTP，可以直接写单元测试）
-- handler 是普通的同步方法，运行在虚拟线程上，返回值自动包装成统一响应。默认状态码：`post` 是 201，其他方法是 200；需要别的状态码时用 `routes.route(HttpMethod.POST, "/login", 200, this::login)`
-- 返回 `void` 或 `null` 时，响应里不包含 `data`；需要完全自定义响应时，自己操作 `ctx.response()` 并结束响应
+- handler 是普通的同步代码，运行在虚拟线程上，`ctx.json(...)` 的数据自动包装成统一响应。默认状态码：`post` 是 201，其他方法是 200；需要别的状态码时用 `ctx.status(200).json(token)`
+- 不调用 `ctx.json` 时，响应里不包含 `data`；需要完全自定义响应时，自己操作 `ctx.response()` 并结束响应
+- handler 逻辑多于两三行时抽成私有方法，写成方法引用：`r.post(this::create)`，方法签名是 `private void create(Ctx ctx)`
 - 最终路径是 `http.apiPrefix`（默认 `/api/v1`）+ 控制器路径 + 路由路径；不需要前缀时在构造函数里写 `super("/xxx", false)`
-- 静态路径要写在参数路径之前，比如 `routes.get("/hello", ...)` 要在 `routes.group("/:id", ...)` 之前声明
+- 静态路径要写在参数路径之前，比如 `r.get("/hello", ...)` 要在 `r.group("/:id", ...)` 之前声明
 - 模块按登记顺序 `start()`，停机时先等处理中的请求完成，再逆序 `stop()`
 
 ## 响应格式与错误处理
@@ -482,9 +483,7 @@ HTTP 状态码会同步设置，由错误码决定。
 
 ```java
 // Controller
-private Page<User> list(RoutingContext ctx) {
-    return service.list(pageRequest(ctx));          // 个别接口可以覆盖：pageRequest(ctx, 50, 500)，即默认条数和上限
-}
+r.get(ctx -> ctx.json(service.list(ctx.page())));   // 个别接口可以覆盖：ctx.page(50, 500)，即默认条数和上限
 
 // Service：查询这一页的数据和总数，组装成 Page
 public Page<User> list(PageRequest page) {
@@ -507,8 +506,8 @@ public Page<User> list(PageRequest page) {
 | --- | --- | --- |
 | `BAD_REQUEST` | 400 | `ApiException.badRequest(...)`，或者其他无法归类的 4xx |
 | `VALIDATION_FAILED` | 400 | `Validation.validate(...)` 字段校验不通过（带 `errors`），分页参数不合法，或者 `ApiException.ensure(条件, () -> "消息")` 不满足 |
-| `INVALID_REQUEST_BODY` | 400 | `bodyAs(ctx, T.class)`：请求体为空、JSON 格式错误，或者缺少 `@Required` 字段、字段类型不对（这两种带 `errors`，如 `times must be an integer`）。多余字段会被忽略 |
-| `MISSING_PARAMETER` | 400 | `requirePathParam` / `requireQueryParam` 缺少参数 |
+| `INVALID_REQUEST_BODY` | 400 | `ctx.body(T.class)`：请求体为空、JSON 格式错误，或者缺少 `@Required` 字段、字段类型不对（这两种带 `errors`，如 `times must be an integer`）。多余字段会被忽略 |
+| `MISSING_PARAMETER` | 400 | `ctx.path` / `ctx.requireQuery` 缺少参数 |
 | `UNAUTHORIZED` | 401 | `ApiException.unauthorized()` |
 | `FORBIDDEN` | 403 | `ApiException.forbidden()` |
 | `CORS_REJECTED` | 403 | 跨域请求的来源不在白名单内 |
@@ -535,7 +534,7 @@ throw ApiException.notFound("User " + id + " not found");                       
 ApiException.ensure(!from.isAfter(to), () -> "from must not be after to");                      // 不针对单个字段的校验
 ```
 
-必填字段不用自己检查：在 record 组件上标 `@Required`，缺失或为 `null` 时 `bodyAs` 直接返回 `INVALID_REQUEST_BODY` 和 `{"field": "name", "message": "is required"}`。
+必填字段不用自己检查：在 record 组件上标 `@Required`，缺失或为 `null` 时 `ctx.body` 直接返回 `INVALID_REQUEST_BODY` 和 `{"field": "name", "message": "is required"}`。
 
 **字段格式问题**（必填、长度、范围、格式）用 `Validation.validate`，统一返回 `VALIDATION_FAILED` 和字段错误，不需要单独定义错误码；**业务规则问题**（不存在、已占用、状态不允许）才定义模块错误码。
 
@@ -586,7 +585,7 @@ ApiException.ensure(!from.isAfter(to), () -> "from must not be after to");      
 
 线程名 `http-N` 是请求的虚拟线程（Service、Controller 的日志），`vert.x-eventloop-thread-N` 是 event loop（访问日志、错误日志）。
 
-在代码里读取 traceId：handler 里用 `TraceId.of(ctx)`，Service 等请求链路上的代码用 `TraceId.current()`。调用下游服务时，把它放进 `X-Request-Id` 请求头继续传递。
+在代码里读取 traceId：handler 里用 `ctx.traceId()`，Service 等请求链路上的代码用 `TraceId.current()`。调用下游服务时，把它放进 `X-Request-Id` 请求头继续传递。
 
 实现上，traceId 存在 `RoutingContext` 上。`RouteDispatcher` 为每个请求启动虚拟线程时先把它放进 MDC，这个线程只处理这一个请求，随请求结束，MDC 不需要清理，`ThreadLocal` 也不会串到别的请求。event loop 会交替处理很多请求，所以访问日志、错误日志这类在 event loop 上写的日志，用 `TraceId.withMdc` 临时设置。
 
@@ -647,7 +646,7 @@ conf/application.yaml < conf/application-{profile}.yaml < ./config/application.y
 - **业务代码可以阻塞，event loop 不行**。Controller、中间件、Service、模块的 `start()` / `stop()` 都在虚拟线程上，JDBC、`Thread.sleep` 可以直接用；`core/http` 的全局 handler、`ErrorHandlers`、指标探针运行在 event loop 上，里面不能有阻塞调用。在 event loop 上调 `future.await()` 会直接抛 `IllegalStateException`
 - **不要用 Vert.x 的 `ThreadingModel.VIRTUAL_THREAD` 部署业务 Verticle**：那种模式下同一个实例里的任务串行执行，一个 handler 阻塞会让其他请求排队。也不要自己 `new Thread` 或建线程池跑请求逻辑，框架已经给每个请求一个虚拟线程
 - **traceId 只在请求的虚拟线程上自动带上**。如果自己写 `future.onSuccess(...)` 这类回调（在 event loop 上执行）或者把任务交给别的线程，那里的日志不会带 traceId，改成 `future.await()` 的顺序写法即可。event bus 消费者、定时任务不在请求上下文里，traceId 显示为 `-`
-- **路由表里写方法引用，不要写 lambda**，handler 方法也不要重载，原因见[路由与方法引用](#路由与方法引用)
+- **一个请求只能调用一次 `ctx.json` / `ctx.error`**，再次调用会抛异常（返回 500），避免两处代码各写一份响应却只有一份生效
 - **自定义全局 handler 要注意顺序**。Vert.x 5 要求平台级 handler（实现 `PlatformHandler`）排在 `BodyHandler` 等之前。普通 handler 挂在它们前面，启动时会直接报 `IllegalStateException`
 - **路由表在每次启动时只打印一次**，多实例部署时也是一份
 - **新增 DTO 或依赖后，原生二进制可能需要重新生成反射元数据**。JVM 上一切正常不代表原生二进制也正常，步骤见 [docs/native-image.md](docs/native-image.md#什么时候需要重新生成)

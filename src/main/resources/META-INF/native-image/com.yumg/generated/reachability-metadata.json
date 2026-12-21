@@ -709,6 +709,12 @@
           ]
         },
         {
+          "name": "callingJsonTwiceIsAnError",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
           "name": "checkedExceptionsBecomeInternalErrors",
           "parameterTypes": [
             "io.vertx.core.Vertx"
@@ -727,6 +733,12 @@
           ]
         },
         {
+          "name": "handlersWithoutJsonRespondWithoutData",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
           "name": "middlewareRejectsWithErrorCodeAndStopsTheChain",
           "parameterTypes": [
             "io.vertx.core.Vertx"
@@ -734,6 +746,12 @@
         },
         {
           "name": "routeDefinitionsListMiddlewareInExecutionOrder",
+          "parameterTypes": [
+            "io.vertx.core.Vertx"
+          ]
+        },
+        {
+          "name": "statusAndErrorOverrideTheDefaultResponse",
           "parameterTypes": [
             "io.vertx.core.Vertx"
           ]

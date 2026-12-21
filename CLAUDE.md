@@ -26,16 +26,16 @@ Vert.x 5 + Java 25 后端启动模板。这份文件给写代码的人和 AI Age
 - **不要用 Vert.x 的 `ThreadingModel.VIRTUAL_THREAD` 部署业务 Verticle**：那种模式下同一个实例里的任务串行执行，handler 里调阻塞 API 会让其他请求排队
 - 不要自己 `new Thread` / 建线程池跑请求逻辑，框架已经给每个请求一个虚拟线程
 
-补充：handler 自己写响应（`ctx.response().end(...)`、`ApiResponse.writeError`）时，响应结束回调（访问日志、指标）会在这个虚拟线程上执行，而不是 event loop。框架的这些回调都是线程安全的；自己往 `addBodyEndHandler` 里加回调时也要保证线程安全。
+补充：handler 自己写响应（`ctx.response().end(...)`）时，响应结束回调（访问日志、指标）会在这个虚拟线程上执行，而不是 event loop。框架的这些回调都是线程安全的；自己往 `addBodyEndHandler` 里加回调时也要保证线程安全。
 
 ## 代码约定
 
 - 包结构：`core/` 是框架层（config、http、module、health、metrics、logging、console、json），`modules/<name>/` 是业务模块
 - 数据类型用 `record`（DTO、配置、响应结构）；集合用不可变的 `List.of` / `Map.of` / `List.copyOf`
-- 路由：Controller 里集中声明路由表，handler 用**方法引用**指向私有方法（`routes.get("/:id", this::get)`）。不要在路由表里写 lambda：有返回值和无返回值的 handler 重载，lambda 会让编译器报"引用不明确"；handler 方法也不要重载，否则方法引用同样会有歧义
-- handler 返回值自动包装成统一响应 `{code, message, data}`；返回 `void` 时没有 `data`
-- 业务错误抛 `ApiException`（带模块自己的 `ErrorCode` 枚举）；字段校验用 `Validation.validate(v -> ...)`
-- 请求参数用 `Requests` 里的静态方法：`bodyAs`、`requirePathParam`、`requireQueryParam`、`queryParam`、`pageRequest`
+- 路由：Controller 的 `routes(Routes r)` 里集中声明，写法和 Vert.x 官方示例一致：`r.get("/:id", ctx -> ctx.json(service.get(ctx.path("id"))))`。handler 超过两三行时抽成 `private void xxx(Ctx ctx)`，写成 `r.post(this::xxx)`
+- `ctx.json(data)` 设置响应的 data，自动包装成统一响应 `{code, message, data}`；不调用时没有 `data`；一个请求只能调用一次。状态码默认 POST 201、其他 200，用 `ctx.status(...)` 修改
+- 业务错误抛 `ApiException`（带模块自己的 `ErrorCode` 枚举）；字段校验用 `Validation.validate(v -> ...)`；错误响应要带 data 时用 `ctx.error(code, message, data)`
+- 请求参数用 `Ctx` 的方法：`ctx.body(T.class)`、`ctx.path("id")`、`ctx.query("q")`、`ctx.requireQuery("q")`、`ctx.page()`、`ctx.header(...)`；中间件传值用 `ctx.put` / `ctx.get`
 - 必填的请求体字段用 `@Required` 标注（record 组件上），缺失或为 `null` 时返回 `"is required"`
 - 新增配置项：先写进 `src/main/resources/conf/application.yaml`（带默认值和注释），再在 `AppConfig` 或模块的 `ConfigSection` 里读取，同时更新 `.env.example` 和 `docs/configuration.md`（`ConfigConsistencyTest` 会检查）
 - 注释和文档用中文，代码标识符用英文

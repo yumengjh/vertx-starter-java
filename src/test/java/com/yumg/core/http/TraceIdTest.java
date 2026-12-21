@@ -12,7 +12,6 @@ import io.vertx.core.VerticleBase;
 import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.ext.web.Router;
-import io.vertx.ext.web.RoutingContext;
 import io.vertx.ext.web.client.HttpResponse;
 import io.vertx.ext.web.client.WebClient;
 import io.vertx.junit5.VertxExtension;
@@ -92,14 +91,12 @@ class TraceIdTest {
         }
 
         @Override
-        protected void routes(Routes routes) {
-            routes.get("/probe", this::probe);
-        }
-
-        private Map<String, Object> probe(RoutingContext ctx) {
-            String before = TraceId.current();
-            ctx.vertx().timer(ThreadLocalRandom.current().nextLong(1, 30)).await();
-            return Map.of("before", before, "after", TraceId.current(), "context", TraceId.of(ctx));
+        protected void routes(Routes r) {
+            r.get("/probe", ctx -> {
+                String before = TraceId.current();
+                ctx.routing().vertx().timer(ThreadLocalRandom.current().nextLong(1, 30)).await();
+                ctx.json(Map.of("before", before, "after", TraceId.current(), "context", ctx.traceId()));
+            });
         }
     }
 

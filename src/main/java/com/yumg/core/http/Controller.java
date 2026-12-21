@@ -1,7 +1,7 @@
 package com.yumg.core.http;
 
 /**
- * 控制器：一个控制器的路由集中声明在 {@link #routes} 里，handler 用方法引用指向私有方法。
+ * 控制器：一个控制器的路由集中声明在 {@link #routes} 里，写法和 Vert.x 官方示例一样是命令式的 lambda。
  *
  * <pre>{@code
  * public final class UserController extends Controller {
@@ -14,24 +14,21 @@ package com.yumg.core.http;
  *     }
  *
  *     @Override
- *     protected void routes(Routes routes) {
- *         routes.get(this::list);                       // GET    /api/v1/users
- *         routes.post(this::create);                    // POST   /api/v1/users  -> 201
- *         routes.group("/:id", id -> {
- *             id.get(this::get);                        // GET    /api/v1/users/:id
- *             id.group(requireAdmin, admin -> admin.delete(this::delete));   // DELETE /api/v1/users/:id  [requireAdmin]
+ *     protected void routes(Routes r) {
+ *         r.get(ctx -> ctx.json(users.list(ctx.page())));                           // GET    /api/v1/users
+ *         r.post(ctx -> ctx.json(users.create(ctx.body(CreateUserRequest.class))));  // POST   /api/v1/users  -> 201
+ *
+ *         r.group("/:id", id -> {
+ *             id.get(ctx -> ctx.json(users.get(ctx.path("id"))));                   // GET    /api/v1/users/:id
+ *             id.group(requireAdmin, admin ->
+ *                 admin.delete(ctx -> users.delete(ctx.path("id"))));               // DELETE /api/v1/users/:id  [requireAdmin]
  *         });
  *     }
- *
- *     private Page<User> list(RoutingContext ctx) { return users.list(pageRequest(ctx)); }
- *     private User create(RoutingContext ctx) { return users.create(bodyAs(ctx, CreateUserRequest.class)); }
- *     private User get(RoutingContext ctx) { return users.get(requirePathParam(ctx, "id")); }
- *     private void delete(RoutingContext ctx) { users.delete(requirePathParam(ctx, "id")); }
  * }
  * }</pre>
  *
- * handler 运行在每个请求独立的虚拟线程上，可以直接调用阻塞 API；返回值自动包装成统一 JSON 响应，
- * 返回 {@code void} 时响应里没有 {@code data}。需要自定义响应时自己写 {@code ctx.response()} 即可。
+ * handler 运行在每个请求独立的虚拟线程上，可以直接调用阻塞 API。{@code ctx.json(...)} 的数据自动包装成统一 JSON 响应，
+ * 不调用时响应里没有 {@code data}。逻辑较多的 handler 抽成私有方法，写成方法引用 {@code r.post(this::create)}。
  */
 public abstract class Controller {
 
@@ -53,7 +50,7 @@ public abstract class Controller {
     }
 
     /** 声明路由。 */
-    protected abstract void routes(Routes routes);
+    protected abstract void routes(Routes r);
 
     public String path() {
         return path;

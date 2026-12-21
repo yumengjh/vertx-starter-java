@@ -1,9 +1,9 @@
 package com.yumg.core.http;
 
-import static com.yumg.core.http.Requests.requirePathParam;
 import static com.yumg.support.TestApp.data;
 import static com.yumg.support.TestApp.json;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,9 +13,7 @@ import io.vertx.core.Future;
 import io.vertx.core.VerticleBase;
 import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
-import io.vertx.core.http.HttpMethod;
 import io.vertx.ext.web.Router;
-import io.vertx.ext.web.RoutingContext;
 import io.vertx.ext.web.client.HttpResponse;
 import io.vertx.ext.web.client.WebClient;
 import io.vertx.junit5.VertxExtension;
@@ -43,6 +41,8 @@ class RoutesTest {
     private static final Middleware TEAPOT = Middleware.of("teapot",
         ctx -> ctx.response().setStatusCode(418).end("short-circuit"));
 
+    private static final Middleware CACHED = Middleware.of("cached", ctx -> ctx.json(Map.of("from", "middleware")));
+
     static final class TestController extends Controller {
 
         TestController() {
@@ -50,61 +50,50 @@ class RoutesTest {
         }
 
         @Override
-        protected void routes(Routes routes) {
+        protected void routes(Routes r) {
             // 写在 use 之前，同样会经过 outer：use 对整个作用域生效
-            routes.get("/public", this::trail);
-            routes.use(trace("outer"));
+            r.get("/public", ctx -> ctx.json(Map.of("trail", ctx.get("trail"))));
+            r.use(trace("outer"));
 
-            routes.group("/items/:id", trace("inner"), item -> {
-                item.get(this::item);
-                item.group(DENY, denied -> denied.delete(this::mustNotRun));
+            r.group("/items/:id", trace("inner"), item -> {
+                item.get(ctx -> ctx.json(Map.of("id", ctx.path("id"), "trail", ctx.get("trail"))));
+                item.group(DENY, denied -> denied.delete(TestController::mustNotRun));
             });
-            routes.group(TEAPOT, teapot -> teapot.get("/teapot", this::mustNotRun));
+            r.group(TEAPOT, teapot -> teapot.get("/teapot", TestController::mustNotRun));
+            r.group(CACHED, cached -> cached.get("/cached", TestController::mustNotRun));
 
-            routes.get("/sleep", this::sleep);
-            routes.get("/context", this::context);
-            routes.get("/await", this::awaitTimer);
-            routes.post("/void", this::nothing);
-            routes.route(HttpMethod.POST, "/accepted", 202, this::nothing);
-            routes.get("/boom", this::boom);
+            r.get("/sleep", ctx -> {
+                Thread.sleep(200);   // 阻塞调用：只占用这个请求的虚拟线程
+                ctx.json(Map.of("slept", true));
+            });
+            r.get("/context", this::context);
+            r.get("/await", ctx -> {
+                long fired = ctx.routing().vertx().timer(10).map(ignored -> System.nanoTime()).await();
+                ctx.json(Map.of("fired", fired > 0));
+            });
+            r.post("/void", ctx -> { });
+            r.post("/accepted", ctx -> ctx.status(202).json(Map.of("job", 1)));
+            r.get("/unavailable", ctx -> ctx.error(CommonErrorCode.SERVICE_UNAVAILABLE, "Not yet", Map.of("retry", 5)));
+            r.get("/twice", ctx -> {
+                ctx.json(1);
+                ctx.json(2);
+            });
+            r.get("/boom", ctx -> {
+                throw new java.io.IOException("disk on fire");
+            });
         }
 
-        private Map<String, Object> trail(RoutingContext ctx) {
-            return Map.of("trail", ctx.get("trail"));
-        }
-
-        private Map<String, Object> item(RoutingContext ctx) {
-            return Map.of("id", requirePathParam(ctx, "id"), "trail", ctx.get("trail"));
-        }
-
-        private void mustNotRun(RoutingContext ctx) {
-            throw new IllegalStateException("handler must not run after the chain stopped");
-        }
-
-        private Map<String, Object> sleep(RoutingContext ctx) throws InterruptedException {
-            Thread.sleep(200);   // 阻塞调用：只占用这个请求的虚拟线程
-            return Map.of("slept", true);
-        }
-
-        private Map<String, Object> context(RoutingContext ctx) {
+        private void context(Ctx ctx) {
             Thread thread = Thread.currentThread();
-            return Map.of(
+            ctx.json(Map.of(
                 "virtual", thread.isVirtual(),
                 "thread", thread.getName(),
                 "mdcTraceId", String.valueOf(TraceId.current()),
-                "traceId", TraceId.of(ctx));
+                "traceId", ctx.traceId()));
         }
 
-        private Map<String, Object> awaitTimer(RoutingContext ctx) {
-            long fired = ctx.vertx().timer(10).map(ignored -> System.nanoTime()).await();
-            return Map.of("fired", fired > 0);
-        }
-
-        private void nothing(RoutingContext ctx) {
-        }
-
-        private Object boom(RoutingContext ctx) throws Exception {
-            throw new java.io.IOException("disk on fire");
+        private static void mustNotRun(Ctx ctx) {
+            throw new IllegalStateException("handler must not run after the chain stopped");
         }
     }
 
@@ -142,6 +131,11 @@ class RoutesTest {
         HttpResponse<Buffer> teapot = client.get("/api/teapot").send().await();
         assertEquals(418, teapot.statusCode());
         assertEquals("short-circuit", teapot.bodyAsString());
+
+        // 中间件调用 ctx.json 也会结束这次请求，handler 不再执行
+        HttpResponse<Buffer> cached = client.get("/api/cached").send().await();
+        assertEquals(200, cached.statusCode());
+        assertEquals("middleware", data(cached).getString("from"));
     }
 
     @Test
@@ -149,14 +143,15 @@ class RoutesTest {
         start(vertx);
 
         List<String> table = definitions.stream()
-            .limit(4)
+            .limit(5)
             .map(route -> route.method() + " " + route.path() + " " + route.middleware())
             .toList();
         assertEquals(List.of(
             "GET /api/public [outer]",
             "GET /api/items/:id [outer, inner]",
             "DELETE /api/items/:id [outer, inner, deny]",
-            "GET /api/teapot [outer, teapot]"), table);
+            "GET /api/teapot [outer, teapot]",
+            "GET /api/cached [outer, cached]"), table);
         assertTrue(definitions.stream().allMatch(route -> route.controller().equals("TestController")));
 
         // 启动时的路由表：中间件按路径对齐显示在末尾
@@ -197,16 +192,38 @@ class RoutesTest {
     }
 
     @Test
-    void voidHandlersRespondWithoutDataAndUseTheDeclaredStatus(Vertx vertx) {
+    void handlersWithoutJsonRespondWithoutData(Vertx vertx) {
         WebClient client = start(vertx);
 
         HttpResponse<Buffer> created = client.post("/api/void").send().await();
         assertEquals(201, created.statusCode());
         assertEquals("OK", json(created).getString("code"));
-        assertEquals(false, json(created).containsKey("data"));
+        assertFalse(json(created).containsKey("data"));
+    }
+
+    @Test
+    void statusAndErrorOverrideTheDefaultResponse(Vertx vertx) {
+        WebClient client = start(vertx);
 
         HttpResponse<Buffer> accepted = client.post("/api/accepted").send().await();
         assertEquals(202, accepted.statusCode());
+        assertEquals(1, data(accepted).getInteger("job"));
+
+        HttpResponse<Buffer> unavailable = client.get("/api/unavailable").putHeader(TraceId.HEADER, "u-1").send().await();
+        assertEquals(503, unavailable.statusCode());
+        assertEquals("SERVICE_UNAVAILABLE", json(unavailable).getString("code"));
+        assertEquals("Not yet", json(unavailable).getString("message"));
+        assertEquals(5, data(unavailable).getInteger("retry"));
+        assertEquals("u-1", json(unavailable).getString("traceId"));
+    }
+
+    @Test
+    void callingJsonTwiceIsAnError(Vertx vertx) {
+        WebClient client = start(vertx);
+
+        HttpResponse<Buffer> response = client.get("/api/twice").send().await();
+        assertEquals(500, response.statusCode());
+        assertEquals("INTERNAL_ERROR", json(response).getString("code"));
     }
 
     @Test

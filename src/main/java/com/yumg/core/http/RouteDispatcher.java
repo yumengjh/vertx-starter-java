@@ -13,7 +13,7 @@ import org.slf4j.MDC;
  *
  * <ol>
  *   <li>event loop 上：路由匹配后，为这个请求启动一个虚拟线程</li>
- *   <li>虚拟线程上：设置 MDC 里的 traceId，依次执行中间件和 handler，把返回值序列化成响应体</li>
+ *   <li>虚拟线程上：设置 MDC 里的 traceId，依次执行中间件和 handler，把 {@code ctx.json(...)} 的数据序列化成响应体</li>
  *   <li>回到 event loop：写响应；出错时交给 {@link ErrorHandlers}</li>
  * </ol>
  *
@@ -49,27 +49,30 @@ final class RouteDispatcher {
     }
 
     /** 运行在请求自己的虚拟线程上，线程随请求结束，MDC 不需要清理。 */
-    private static void handle(RoutingContext ctx, Routes.DeclaredRoute route, Context eventLoop, String traceId) {
+    private static void handle(RoutingContext routing, Routes.DeclaredRoute route, Context eventLoop, String traceId) {
         if (traceId != null) {
             MDC.put(TraceId.MDC_KEY, traceId);
         }
+        Ctx ctx = new Ctx(routing, route.status());
         try {
             for (Middleware middleware : route.middleware()) {
                 middleware.apply(ctx);
-                // 中间件自己结束了响应或调用了 ctx.fail()，不再往下执行。
-                if (ctx.response().ended() || ctx.failed()) {
-                    return;
+                if (ctx.finished()) {
+                    break;   // 中间件给出了响应或调用了 ctx.routing().fail()，不再往下执行
                 }
             }
-            Object result = route.handler().handle(ctx);
-            if (ctx.response().ended()) {
-                return;   // handler 自己写了响应
+            if (!ctx.finished()) {
+                route.handler().handle(ctx);
+            }
+            if (routing.response().ended() || routing.failed()) {
+                return;   // 自己写了响应，或者已经交给错误处理
             }
             // 在虚拟线程上序列化，event loop 只负责写出。
-            Buffer body = ApiResponse.encode(result);
-            eventLoop.runOnContext(ignored -> ApiResponse.send(ctx, route.status(), body));
+            Buffer body = ctx.encodeResponse();
+            int status = ctx.responseStatus();
+            eventLoop.runOnContext(ignored -> ApiResponse.send(routing, status, body));
         } catch (Throwable failure) {
-            eventLoop.runOnContext(ignored -> ctx.fail(failure));
+            eventLoop.runOnContext(ignored -> routing.fail(failure));
         }
     }
 }
