@@ -142,7 +142,8 @@ scripts/smoke-test.sh http://127.0.0.1:8080     # 冒烟测试：请求所有关
 
 ```text
 .env.example                       # 环境变量示例，复制为 .env 用于本地开发
-CLAUDE.md                          # 给 AI Agent 和开发者的线程模型、代码约定和常用命令
+AGENT.md                           # 给 AI Agent 和开发者：两个版本的同步规则、线程模型、代码约定、常用命令
+CLAUDE.md                          # 只有一行 @AGENT.md，让 Claude Code 读取 AGENT.md
 docs/configuration.md              # 配置详细说明
 docs/modules.md                    # 模块开发：线程模型、生命周期、线程安全、模块间依赖、健康检查、停机
 docs/native-image.md               # 原生二进制说明
