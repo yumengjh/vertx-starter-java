@@ -2,7 +2,7 @@
 
 基于 **Vert.x 5 + Java 25 虚拟线程** 的后端开发启动模板，按功能模块组织代码，风格类似 NestJS。
 
-> 另有 Kotlin 版 [vertx-starter](https://github.com/yumengjh/vertx-starter)（Vert.x 5 + Kotlin 协程）。两个版本同样完整、同等维护，功能、配置、接口、响应格式和部署方式一致；为什么有两个版本、怎么选，见 [java-version.md](https://github.com/yumengjh/vertx-starter/blob/main/docs/java-version.md)。
+> 另有一个相近的 Kotlin 版：[vertx-starter](https://github.com/yumengjh/vertx-starter)（Vert.x 5 + Kotlin 协程）。两个版本功能、配置、接口和部署方式一致，都适合 AI Coding：Kotlin 版的 handler 直接跑在 event loop 上，性能高一点；Java 版的业务代码跑在虚拟线程上，可以直接调用阻塞 API。区别和怎么选见 [Kotlin 版和 Java 版](https://github.com/yumengjh/vertx-starter/blob/main/docs/java-version.md)。
 
 框架层在 event loop 上处理网络 I/O，业务代码跑在每个请求独立的虚拟线程上，写的是普通的同步 Java，可以直接调用 JDBC 这类阻塞 API。日志输出变慢也不会拖慢请求；内置 Prometheus 指标，能直接看到每个接口的耗时和 event loop 是否被阻塞。和直接跑在 event loop 上的 Kotlin 协程版相比，每个请求多 2 到 4µs 用户态 CPU，延迟没有可测出的差别，同机压测同样能压满本机网络上限。测试方法和数据见 [docs/performance.md](docs/performance.md)。
 
