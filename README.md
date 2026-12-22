@@ -11,7 +11,7 @@
 | 功能 | 说明 | 实现位置 |
 | --- | --- | --- |
 | 模块化结构 | 按功能模块组织代码（Module / Controller / Service / Repository / DTO / Config / ErrorCode），模块全局只创建一次，统一在一处登记和组装依赖 | `core/module/`、`modules/AppModules.java`、[模块开发](docs/modules.md) |
-| 路由表 | 每个 Controller 在 `routes(Routes r)` 里集中声明路由，写法和 Vert.x 官方示例一样：`r.get("/:id", ctx -> ctx.json(...))`；支持 GET / POST / PUT / PATCH / DELETE、分组嵌套、全局 API 前缀 | `core/http/Controller.java`、`Routes.java` |
+| 路由表 | 每个 Controller 在 `routes(Routes routes)` 里集中声明路由，写法和 Vert.x 官方示例一样：`routes.get("/:id", ctx -> ctx.json(...))`；支持 GET / POST / PUT / PATCH / DELETE、分组嵌套、全局 API 前缀 | `core/http/Controller.java`、`Routes.java` |
 | 路由中间件 | 挂在分组或整个控制器上（鉴权等），和 handler 在同一个虚拟线程上执行，抛 `ApiException` 拒绝请求，路由表里显示每个接口经过的中间件 | `core/http/Middleware.java` |
 | 虚拟线程 handler | 框架层留在 event loop 上，每个请求的中间件和 handler 交给一个独立的虚拟线程执行，可以直接调用阻塞 API，等 Vert.x `Future` 用 `future.await()` | `core/http/RouteDispatcher.java`、[线程模型](docs/modules.md#线程模型) |
 | 统一响应 | `ctx.json(data)` 自动包装成 `{code, message, data}`，成功时 `code` 为 `"OK"`；record 由 Jackson 直接写进响应 Buffer，请求体直接解析成 record，不经过 JsonObject 中转 | `core/http/ApiResponse.java` |
@@ -285,15 +285,22 @@ public final class UserController extends Controller {
     }
 
     @Override
-    protected void routes(Routes r) {
-        r.get(ctx -> ctx.json(users.list(ctx.page())));                            // GET    /api/v1/users?page=1&size=20
-        r.post(ctx -> ctx.json(users.create(ctx.body(CreateUserRequest.class))));   // POST   /api/v1/users → 201
+    protected void routes(Routes routes) {
+        // GET /api/v1/users?page=1&size=20
+        routes.get(ctx -> ctx.json(users.list(ctx.page())));
 
-        r.group("/:id", id -> {
-            id.get(ctx -> ctx.json(users.get(ctx.path("id"))));                    // GET    /api/v1/users/:id
-            id.group(requireToken, auth ->
-                auth.delete(ctx -> users.delete(ctx.path("id"))));                 // DELETE /api/v1/users/:id，先经过 requireToken
+        // POST /api/v1/users → 201
+        routes.post(ctx -> {
+            CreateUserRequest request = ctx.body(CreateUserRequest.class);
+            ctx.json(users.create(request));
         });
+
+        // GET /api/v1/users/:id
+        routes.get("/:id", ctx -> ctx.json(users.get(ctx.path("id"))));
+
+        // DELETE /api/v1/users/:id，先经过 requireToken
+        routes.group(requireToken, auth ->
+            auth.delete("/:id", ctx -> users.delete(ctx.path("id"))));
     }
 }
 
@@ -378,13 +385,19 @@ handler 的参数 `ctx` 是框架的 `Ctx`：`ctx.path / query / body / page` �
 写法和 Vert.x 官方示例（`router.get("/hello").handler(ctx -> ctx.json(...))`）一致：路由和处理逻辑写在一起，一眼能看出每个接口做了什么。区别有两点：handler 跑在虚拟线程上，可以直接写阻塞代码；`ctx.json(...)` 的数据会包装成统一响应。
 
 ```java
-r.get("/hello", ctx -> ctx.json(service.hello(ctx.query("name"))));
-r.post(ctx -> ctx.json(service.create(ctx.body(CreateGreetingRequest.class))));   // 201
-r.delete("/:id", ctx -> service.delete(ctx.path("id")));                         // 不调 json：没有 data
-r.post("/jobs", ctx -> ctx.status(202).json(jobs.submit(ctx.body(JobRequest.class))));
+// 一步一行：先读参数，再调 Service，最后写响应
+routes.get("/hello", ctx -> {
+    String name = ctx.query("name");
+    ctx.json(service.hello(name));
+});
+
+// 简单的一行写完
+routes.get("/:id", ctx -> ctx.json(service.get(ctx.path("id"))));
+routes.delete("/:id", ctx -> service.delete(ctx.path("id")));                    // 不调 json：没有 data
+routes.post("/jobs", ctx -> ctx.status(202).json(jobs.submit(ctx.body(JobRequest.class))));
 
 // 逻辑多时抽成方法
-r.post("/orders", this::placeOrder);
+routes.post("/orders", this::placeOrder);
 
 private void placeOrder(Ctx ctx) {
     PlaceOrderRequest request = ctx.body(PlaceOrderRequest.class);
@@ -395,8 +408,8 @@ private void placeOrder(Ctx ctx) {
 
 ### 分组与中间件
 
-- `r.group("/路径", sub -> { ... })`：路由分组，路径逐层继承，可以任意嵌套；带中间件写 `r.group("/路径", 中间件, sub -> { ... })`，只加中间件不加路径写 `r.group(中间件, sub -> { ... })`
-- `r.use(中间件...)`：给当前作用域（整个控制器或某个分组）的所有路由加中间件，写在路由前后效果一样
+- `routes.group("/路径", sub -> { ... })`：路由分组，路径逐层继承，可以任意嵌套；带中间件写 `routes.group("/路径", 中间件, sub -> { ... })`，只加中间件不加路径写 `routes.group(中间件, sub -> { ... })`
+- `routes.use(中间件...)`：给当前作用域（整个控制器或某个分组）的所有路由加中间件，写在路由前后效果一样
 - 中间件按外层到内层、声明顺序执行，全部通过后才执行 handler
 
 中间件和 handler 运行在同一个虚拟线程上，可以直接阻塞（查库、调用鉴权服务），日志自动带 traceId：
@@ -412,7 +425,7 @@ Middleware requireToken = Middleware.of("requireToken", ctx -> {
 });
 
 // handler 里读取
-r.get("/me", ctx -> ctx.json(users.get(ctx.get("userId"))));
+routes.get("/me", ctx -> ctx.json(users.get(ctx.get("userId"))));
 ```
 
 - **拒绝请求**：抛 `ApiException`（如 `ApiException.unauthorized()`、`ApiException.forbidden()`），返回统一的错误 JSON
@@ -431,9 +444,9 @@ r.get("/me", ctx -> ctx.json(users.get(ctx.get("userId"))));
 - Controller 负责解析请求，业务逻辑写在 Service 里（Service 不依赖 HTTP，可以直接写单元测试）
 - handler 是普通的同步代码，运行在虚拟线程上，`ctx.json(...)` 的数据自动包装成统一响应。默认状态码：`post` 是 201，其他方法是 200；需要别的状态码时用 `ctx.status(200).json(token)`
 - 不调用 `ctx.json` 时，响应里不包含 `data`；需要完全自定义响应时，自己操作 `ctx.response()` 并结束响应
-- handler 逻辑多于两三行时抽成私有方法，写成方法引用：`r.post(this::create)`，方法签名是 `private void create(Ctx ctx)`
+- handler 逻辑多于两三行时抽成私有方法，写成方法引用：`routes.post(this::create)`，方法签名是 `private void create(Ctx ctx)`
 - 最终路径是 `http.apiPrefix`（默认 `/api/v1`）+ 控制器路径 + 路由路径；不需要前缀时在构造函数里写 `super("/xxx", false)`
-- 静态路径要写在参数路径之前，比如 `r.get("/hello", ...)` 要在 `r.group("/:id", ...)` 之前声明
+- 静态路径要写在参数路径之前，比如 `routes.get("/hello", ...)` 要在 `routes.get("/:id", ...)` 之前声明
 - 模块按登记顺序 `start()`，停机时先等处理中的请求完成，再逆序 `stop()`
 
 ## 响应格式与错误处理
@@ -484,7 +497,7 @@ HTTP 状态码会同步设置，由错误码决定。
 
 ```java
 // Controller
-r.get(ctx -> ctx.json(service.list(ctx.page())));   // 个别接口可以覆盖：ctx.page(50, 500)，即默认条数和上限
+routes.get(ctx -> ctx.json(service.list(ctx.page())));   // 个别接口可以覆盖：ctx.page(50, 500)，即默认条数和上限
 
 // Service：查询这一页的数据和总数，组装成 Page
 public Page<User> list(PageRequest page) {

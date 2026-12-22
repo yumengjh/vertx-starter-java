@@ -9,10 +9,13 @@ import java.util.List;
  * 一个请求的上下文，handler 和中间件的参数。常用操作都在这里：
  *
  * <pre>{@code
- * r.get("/:id", ctx -> ctx.json(service.get(ctx.path("id"))));
- * r.get(ctx -> ctx.json(service.list(ctx.page())));
- * r.post(ctx -> ctx.json(service.create(ctx.body(CreateUserRequest.class))));   // 201
- * r.delete("/:id", ctx -> service.delete(ctx.path("id")));                       // 不调 json：响应里没有 data
+ * routes.get("/:id", ctx -> ctx.json(service.get(ctx.path("id"))));
+ * routes.get(ctx -> ctx.json(service.list(ctx.page())));
+ * routes.post(ctx -> {
+ *     CreateUserRequest request = ctx.body(CreateUserRequest.class);
+ *     ctx.json(service.create(request));                                    // 201
+ * });
+ * routes.delete("/:id", ctx -> service.delete(ctx.path("id")));            // 不调 json：响应里没有 data
  * }</pre>
  *
  * <ul>

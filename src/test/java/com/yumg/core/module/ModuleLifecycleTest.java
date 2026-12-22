@@ -86,8 +86,8 @@ class ModuleLifecycleTest {
         }
 
         @Override
-        protected void routes(Routes r) {
-            r.get(ctx -> {
+        protected void routes(Routes routes) {
+            routes.get(ctx -> {
                 Thread.sleep(500);   // 阻塞调用：只占用这个请求的虚拟线程
                 events.add("request.done");
                 ctx.json(Map.of("result", "done"));

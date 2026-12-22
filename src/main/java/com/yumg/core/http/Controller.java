@@ -14,21 +14,28 @@ package com.yumg.core.http;
  *     }
  *
  *     @Override
- *     protected void routes(Routes r) {
- *         r.get(ctx -> ctx.json(users.list(ctx.page())));                           // GET    /api/v1/users
- *         r.post(ctx -> ctx.json(users.create(ctx.body(CreateUserRequest.class))));  // POST   /api/v1/users  -> 201
+ *     protected void routes(Routes routes) {
+ *         // GET /api/v1/users?page=1&size=20
+ *         routes.get(ctx -> ctx.json(users.list(ctx.page())));
  *
- *         r.group("/:id", id -> {
- *             id.get(ctx -> ctx.json(users.get(ctx.path("id"))));                   // GET    /api/v1/users/:id
- *             id.group(requireAdmin, admin ->
- *                 admin.delete(ctx -> users.delete(ctx.path("id"))));               // DELETE /api/v1/users/:id  [requireAdmin]
+ *         // POST /api/v1/users  -> 201
+ *         routes.post(ctx -> {
+ *             CreateUserRequest request = ctx.body(CreateUserRequest.class);
+ *             ctx.json(users.create(request));
  *         });
+ *
+ *         // GET /api/v1/users/:id
+ *         routes.get("/:id", ctx -> ctx.json(users.get(ctx.path("id"))));
+ *
+ *         // DELETE /api/v1/users/:id，先经过 requireAdmin
+ *         routes.group(requireAdmin, admin ->
+ *             admin.delete("/:id", ctx -> users.delete(ctx.path("id"))));
  *     }
  * }
  * }</pre>
  *
  * handler 运行在每个请求独立的虚拟线程上，可以直接调用阻塞 API。{@code ctx.json(...)} 的数据自动包装成统一 JSON 响应，
- * 不调用时响应里没有 {@code data}。逻辑较多的 handler 抽成私有方法，写成方法引用 {@code r.post(this::create)}。
+ * 不调用时响应里没有 {@code data}。逻辑较多的 handler 抽成私有方法，写成方法引用 {@code routes.post(this::create)}。
  */
 public abstract class Controller {
 
@@ -50,7 +57,7 @@ public abstract class Controller {
     }
 
     /** 声明路由。 */
-    protected abstract void routes(Routes r);
+    protected abstract void routes(Routes routes);
 
     public String path() {
         return path;

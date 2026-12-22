@@ -22,8 +22,8 @@ public final class MetricsController extends Controller {
     }
 
     @Override
-    protected void routes(Routes r) {
-        r.get(this::scrape);
+    protected void routes(Routes routes) {
+        routes.get(this::scrape);
     }
 
     private void scrape(Ctx ctx) {

@@ -11,11 +11,16 @@ import java.util.function.Consumer;
  * 路由声明，在 {@link Controller#routes} 里使用，写法和 Vert.x 官方示例的 {@code router.get(path).handler(ctx -> ...)} 一致：
  *
  * <pre>{@code
- * r.get("/hello", ctx -> ctx.json(service.hello(ctx.query("name"))));
- * r.post(ctx -> ctx.json(service.create(ctx.body(CreateGreetingRequest.class))));   // 201
- * r.group("/:id", id -> {
- *     id.get(ctx -> ctx.json(service.get(ctx.path("id"))));
- *     id.delete(ctx -> service.delete(ctx.path("id")));
+ * routes.get("/hello", ctx -> {
+ *     String name = ctx.query("name");
+ *     ctx.json(service.hello(name));
+ * });
+ * routes.get("/:id", ctx -> ctx.json(service.get(ctx.path("id"))));
+ * routes.delete("/:id", ctx -> service.delete(ctx.path("id")));
+ *
+ * // 给一组路由挂中间件
+ * routes.group("/admin", requireAdmin, admin -> {
+ *     admin.get("/stats", ctx -> ctx.json(stats.summary()));
  * });
  * }</pre>
  *
@@ -28,7 +33,7 @@ import java.util.function.Consumer;
  *
  * 默认状态码：POST 为 201，其他为 200，handler 里可以用 {@code ctx.status(...)} 修改。
  * 和 Vert.x 一样，静态路径要写在同级的参数路径之前，比如 {@code /hello} 要在 {@code /:id} 之前。
- * handler 逻辑较多时抽成私有方法，写成方法引用：{@code r.post(this::create)}。
+ * handler 逻辑较多时抽成私有方法，写成方法引用：{@code routes.post(this::create)}。
  */
 public final class Routes {
 
@@ -98,7 +103,7 @@ public final class Routes {
         return this;
     }
 
-    /** 路径分组：{@code routes.group("/:id", id -> { id.get(this::get); id.delete(this::delete); })}。 */
+    /** 路径分组：{@code routes.group("/orders", orders -> { orders.get(...); orders.post(...); })}。 */
     public Routes group(String path, Consumer<Routes> block) {
         block.accept(new Routes(joinPath(basePath, path), this, routes));
         return this;
@@ -112,7 +117,7 @@ public final class Routes {
         return this;
     }
 
-    /** 只加中间件、不加路径的分组：{@code routes.group(requireAdmin, admin -> admin.delete("/:id", this::delete))}。 */
+    /** 只加中间件、不加路径的分组：{@code routes.group(requireAdmin, admin -> admin.delete("/:id", ctx -> ...))}。 */
     public Routes group(Middleware middleware, Consumer<Routes> block) {
         return group("", middleware, block);
     }

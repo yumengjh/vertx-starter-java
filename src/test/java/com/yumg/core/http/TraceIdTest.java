@@ -91,8 +91,8 @@ class TraceIdTest {
         }
 
         @Override
-        protected void routes(Routes r) {
-            r.get("/probe", ctx -> {
+        protected void routes(Routes routes) {
+            routes.get("/probe", ctx -> {
                 String before = TraceId.current();
                 ctx.routing().vertx().timer(ThreadLocalRandom.current().nextLong(1, 30)).await();
                 ctx.json(Map.of("before", before, "after", TraceId.current(), "context", ctx.traceId()));

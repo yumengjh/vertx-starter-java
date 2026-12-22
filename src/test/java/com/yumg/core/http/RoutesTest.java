@@ -50,35 +50,35 @@ class RoutesTest {
         }
 
         @Override
-        protected void routes(Routes r) {
+        protected void routes(Routes routes) {
             // 写在 use 之前，同样会经过 outer：use 对整个作用域生效
-            r.get("/public", ctx -> ctx.json(Map.of("trail", ctx.get("trail"))));
-            r.use(trace("outer"));
+            routes.get("/public", ctx -> ctx.json(Map.of("trail", ctx.get("trail"))));
+            routes.use(trace("outer"));
 
-            r.group("/items/:id", trace("inner"), item -> {
+            routes.group("/items/:id", trace("inner"), item -> {
                 item.get(ctx -> ctx.json(Map.of("id", ctx.path("id"), "trail", ctx.get("trail"))));
                 item.group(DENY, denied -> denied.delete(TestController::mustNotRun));
             });
-            r.group(TEAPOT, teapot -> teapot.get("/teapot", TestController::mustNotRun));
-            r.group(CACHED, cached -> cached.get("/cached", TestController::mustNotRun));
+            routes.group(TEAPOT, teapot -> teapot.get("/teapot", TestController::mustNotRun));
+            routes.group(CACHED, cached -> cached.get("/cached", TestController::mustNotRun));
 
-            r.get("/sleep", ctx -> {
+            routes.get("/sleep", ctx -> {
                 Thread.sleep(200);   // 阻塞调用：只占用这个请求的虚拟线程
                 ctx.json(Map.of("slept", true));
             });
-            r.get("/context", this::context);
-            r.get("/await", ctx -> {
+            routes.get("/context", this::context);
+            routes.get("/await", ctx -> {
                 long fired = ctx.routing().vertx().timer(10).map(ignored -> System.nanoTime()).await();
                 ctx.json(Map.of("fired", fired > 0));
             });
-            r.post("/void", ctx -> { });
-            r.post("/accepted", ctx -> ctx.status(202).json(Map.of("job", 1)));
-            r.get("/unavailable", ctx -> ctx.error(CommonErrorCode.SERVICE_UNAVAILABLE, "Not yet", Map.of("retry", 5)));
-            r.get("/twice", ctx -> {
+            routes.post("/void", ctx -> { });
+            routes.post("/accepted", ctx -> ctx.status(202).json(Map.of("job", 1)));
+            routes.get("/unavailable", ctx -> ctx.error(CommonErrorCode.SERVICE_UNAVAILABLE, "Not yet", Map.of("retry", 5)));
+            routes.get("/twice", ctx -> {
                 ctx.json(1);
                 ctx.json(2);
             });
-            r.get("/boom", ctx -> {
+            routes.get("/boom", ctx -> {
                 throw new java.io.IOException("disk on fire");
             });
         }

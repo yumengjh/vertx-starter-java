@@ -28,10 +28,10 @@ public final class HealthController extends Controller {
     }
 
     @Override
-    protected void routes(Routes r) {
-        r.get("/live", ctx -> ctx.json(Map.of("status", HealthService.UP)));
-        r.get("/ready", this::readiness);
-        r.get(this::readiness);
+    protected void routes(Routes routes) {
+        routes.get("/live", ctx -> ctx.json(Map.of("status", HealthService.UP)));
+        routes.get("/ready", this::readiness);
+        routes.get(this::readiness);
     }
 
     /** 就绪时返回检查报告；未就绪时返回 503，报告放在错误响应的 data 里。 */

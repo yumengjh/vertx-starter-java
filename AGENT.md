@@ -67,7 +67,7 @@ Vert.x 5 + Java 25 后端启动模板。这份文件给写代码的人和 AI Age
 
 - 包结构：`core/` 是框架层（config、http、module、health、metrics、logging、console、json），`modules/<name>/` 是业务模块
 - 数据类型用 `record`（DTO、配置、响应结构）；集合用不可变的 `List.of` / `Map.of` / `List.copyOf`
-- 路由：Controller 的 `routes(Routes r)` 里集中声明，写法和 Vert.x 官方示例一致：`r.get("/:id", ctx -> ctx.json(service.get(ctx.path("id"))))`。handler 超过两三行时抽成 `private void xxx(Ctx ctx)`，写成 `r.post(this::xxx)`
+- 路由：Controller 的 `routes(Routes routes)` 里集中声明，写法和 Vert.x 官方示例一致：`routes.get("/:id", ctx -> ctx.json(service.get(ctx.path("id"))))`。读参数、调 Service、写响应超过一行时用块写法，一步一行（见 `GreetingController`）；再复杂就抽成 `private void xxx(Ctx ctx)`，写成 `routes.post(this::xxx)`。两三个路由不用为了共用路径套 `group`，直接写完整路径；`group` 用来给一组路由挂中间件，分组变量用名词命名（`admin`、`orders`），不要叫 `id`
 - `ctx.json(data)` 设置响应的 data，自动包装成统一响应 `{code, message, data}`；不调用时没有 `data`；一个请求只能调用一次。状态码默认 POST 201、其他 200，用 `ctx.status(...)` 修改
 - 业务错误抛 `ApiException`（带模块自己的 `ErrorCode` 枚举）；字段校验用 `Validation.validate(v -> ...)`；错误响应要带 data 时用 `ctx.error(code, message, data)`
 - 请求参数用 `Ctx` 的方法：`ctx.body(T.class)`、`ctx.path("id")`、`ctx.query("q")`、`ctx.requireQuery("q")`、`ctx.page()`、`ctx.header(...)`；中间件传值用 `ctx.put` / `ctx.get`

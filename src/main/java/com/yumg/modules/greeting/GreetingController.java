@@ -18,23 +18,26 @@ public final class GreetingController extends Controller {
     }
 
     @Override
-    protected void routes(Routes r) {
+    protected void routes(Routes routes) {
         // GET /api/v1/greetings/hello?name=xxx
-        r.get("/hello", ctx -> ctx.json(service.hello(ctx.query("name"))));
+        routes.get("/hello", ctx -> {
+            String name = ctx.query("name");
+            ctx.json(service.hello(name));
+        });
 
         // GET /api/v1/greetings?page=1&size=20  -> data: {items, page, size, total, totalPages}
-        r.get(ctx -> ctx.json(service.list(ctx.page())));
+        routes.get(ctx -> ctx.json(service.list(ctx.page())));
 
         // POST /api/v1/greetings  -> 201
-        r.post(ctx -> ctx.json(service.create(ctx.body(CreateGreetingRequest.class))));
-
-        // 同一资源的路由放在一个分组里；需要鉴权等中间件时：r.group("/:id", requireToken, id -> { ... })
-        r.group("/:id", id -> {
-            // GET /api/v1/greetings/:id
-            id.get(ctx -> ctx.json(service.get(ctx.path("id"))));
-
-            // DELETE /api/v1/greetings/:id  -> 不调用 json，响应里没有 data
-            id.delete(ctx -> service.delete(ctx.path("id")));
+        routes.post(ctx -> {
+            CreateGreetingRequest request = ctx.body(CreateGreetingRequest.class);
+            ctx.json(service.create(request));
         });
+
+        // GET /api/v1/greetings/:id
+        routes.get("/:id", ctx -> ctx.json(service.get(ctx.path("id"))));
+
+        // DELETE /api/v1/greetings/:id  -> 不调用 json，响应里没有 data
+        routes.delete("/:id", ctx -> service.delete(ctx.path("id")));
     }
 }
